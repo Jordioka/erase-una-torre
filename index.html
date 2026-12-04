@@ -804,7 +804,7 @@ const UPGRADES = {
 // ===================================================================
 const Audio8 = (() => {
   let ctx = null, master = null, comp = null, musicGain = null, sfxGain = null, verb = null, verbIn = null;
-  let muted = false, current = null, timer = null, bus = null, pos = null;
+  let muted = false, current = null, timer = null, bus = null, pos = null, holdUntil = 0, pending = null, holdTimer = null;
   try { muted = localStorage.getItem('torre_mute') === '1'; } catch (e) {}
 
   const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
@@ -1171,7 +1171,11 @@ const Audio8 = (() => {
     init,
     has: name => !!SONGS[name],
     play(name) {
-      init(); if (!ctx || current === name || !SONGS[name]) return;
+      init(); if (!ctx || !SONGS[name]) return;
+      // si suena la fanfarria, la siguiente canción espera a que termine
+      const wait = holdUntil - ctx.currentTime;
+      if (wait > 0) { pending = name; clearTimeout(holdTimer); holdTimer = setTimeout(() => { holdUntil = 0; const n = pending; pending = null; if (n) this.play(n); }, wait * 1000 + 50); return; }
+      if (current === name) return;
       if (ctx.state === 'suspended') ctx.resume();
       fadeOut(bus);
       bus = ctx.createGain(); bus.gain.value = 0.0001; bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.35); bus.connect(musicGain);
@@ -1234,14 +1238,14 @@ const Audio8 = (() => {
         case 'enemyDie': noise(t, 0.4, 0.3, 1200); [12, 7, 0, -5].forEach((s, i) => tone('square', 440 * Math.pow(2, s / 12), t + i * 0.06, 0.1, 0.1)); break;
         case 'coin': tone('square', 988, t, 0.06, 0.1); tone('square', 1319, t + 0.06, 0.15, 0.1); break;
         case 'levelup': withBus(() => [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => INST.brass(72 + s, t + i * 0.08, 0.12, 0.08))); break;
-        case 'victory': if (bus) fadeOut(bus); bus = null; current = null;
+        case 'victory': if (bus) fadeOut(bus); bus = null; current = null; holdUntil = t + 4.2;
           withBus(() => {
             const seq = [[0, 0, .11], [0, .13, .11], [0, .26, .11], [0, .39, .5], [-4, .9, .4], [-2, 1.35, .4], [0, 1.8, .25], [-2, 2.1, .14], [0, 2.26, 1.4]];
             seq.forEach(([s, tt, du]) => { INST.brass(72 + s, t + tt, du, 0.11); INST.strings(60 + s, t + tt, du, 0.04); });
             [[48, 0, .8], [44, .9, .45], [46, 1.35, .45], [48, 1.8, 1.8]].forEach(([m, tt, du]) => { INST.timp(m, t + tt, du, 0.5); [0, 4, 7].forEach(x => INST.horn(m + 12 + x, t + tt, du, 0.04)); });
             DRUM.c(t + 2.26, 1);
           }); break;
-        case 'defeat': if (bus) fadeOut(bus); bus = null; current = null;
+        case 'defeat': if (bus) fadeOut(bus); bus = null; current = null; holdUntil = t + 2.8;
           withBus(() => [0, -1, -3, -5, -8].forEach((s, i) => { INST.strings(69 + s, t + i * 0.45, 0.6, 0.06); INST.choir(57 + s, t + i * 0.45, 0.6, 0.05); })); break;
         case 'swap': tone('square', 500, t, 0.05, 0.1, 900); break;
       }
