@@ -1412,6 +1412,7 @@ function repairRun(R) {
     R.groupPassives = (R.groupPassives || []).filter(k => SKILLS[k]);
     R.stats = Object.assign({ minis: 0, bosses: 0, battles: 0 }, R.stats || {});
     R.seen = R.seen || []; R.usedMinis = R.usedMinis || [];
+    if (R.pending && (typeof R.pending !== 'object' || R.pending.r == null)) R.pending = null;
     R.floor = clamp(R.floor || 0, 0, FLOORS.length);
     R.gold = Math.max(0, R.gold || 0);
     if (!R.map || !R.map.v || !R.map.rows || R.map.rows.length !== MAP_META.rows.length) { R.map = genMap(Math.min(R.floor, FLOORS.length - 1)); R.pos = null; }
@@ -1545,6 +1546,16 @@ function genMap(floor) {
     }
     return map;
   }
+}
+// red de seguridad: si no hay ninguna casilla a la que avanzar (partidas viejas atascadas), se reabre la última
+function unstickMap() {
+  const M = RUN.map; if (!M || !M.rows) return;
+  if (M.rows.some((row, r) => row.some((n, c) => !n.done && reachable(r, c)))) return;
+  if (!RUN.pos) return;
+  const n = M.rows[RUN.pos.r][RUN.pos.c]; n.done = false;
+  if (RUN.pos.r === 0) RUN.pos = null;
+  else { const l = M.links.find(([lr, i, j]) => lr === RUN.pos.r - 1 && j === RUN.pos.c); RUN.pos = l ? { r: l[0], c: l[1] } : null; }
+  saveRun();
 }
 function reachable(r, c) {
   if (!RUN.pos) return r === 0;
@@ -2720,7 +2731,7 @@ const UI = {
       h('div', { class: 'title-stage' }, cv,
         h('div', { class: 'logo' }, h('div', { class: 'logo-big' }, 'Érase una Torre'), h('div', { class: 'logo-small' }, 'una nana roguelite')), snd),
       h('div', { class: 'menu-col' },
-        saved && !saved.finished ? btn('Continuar partida', () => UI.map(), 'gold') : null,
+        saved && !saved.finished ? btn('Continuar partida', () => UI.resume(), 'gold') : null,
         btn('Nueva partida', () => { if (saved && !saved.finished) UI.confirmNew(); else UI.intro(); }, saved && !saved.finished ? '' : 'gold'),
         h('div', { class: 'row' }, btn(`Taller · ${fmt(META.ecos)} ecos`, () => UI.taller()), btn('Cómo se juega', () => UI.help())),
         h('div', { class: 'row' }, btn(Cloud.user ? `☁ ${Cloud.user.name}` : '☁ Cuenta', () => UI.account(), Cloud.user ? '' : 'ghost'), btn('Copia de seguridad', () => UI.backup(), 'ghost')),
@@ -2873,6 +2884,8 @@ const UI = {
       h('div', {}, `◎ ${fmt(RUN.gold)}  ·  ↻ ${RUN.rerolls}`),
     ));
     if (!RUN.map.v || RUN.map.rows.length !== MAP_META.rows.length) { RUN.map = genMap(RUN.floor); RUN.pos = null; saveRun(); }
+    if (RUN.pending) { RUN.pending = null; saveRun(); }
+    unstickMap();
     const M = RUN.map, MH = MAP_META.h; const tower = h('div', { class: 'tower', style: `--fc:${F.color};aspect-ratio:180/${MH};background-image:url(${SPRITES['map_' + (RUN.floor + 1)]})` });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'links'); svg.setAttribute('viewBox', `0 0 180 ${MH}`); svg.setAttribute('preserveAspectRatio', 'none');
     const pos = (r, c, n) => ({ x: n === 1 ? 90 : [36, 90, 144][c], y: MAP_META.rows[r] });
@@ -2908,8 +2921,26 @@ const UI = {
     return strip;
   },
 
+  // seguir donde se dejó: si se recargó dentro de una casilla, se vuelve a ella
+  resume() {
+    const P = RUN && RUN.pending;
+    if (!P || RUN.floor >= FLOORS.length) { UI.map(); return; }
+    const n = RUN.map.rows[P.r] && RUN.map.rows[P.r][P.c];
+    if (!n) { RUN.pending = null; UI.map(); return; }
+    if (P.stage === 'enter') { UI.enterNode(n); return; }
+    UI.rewardFlow(P.kind, P.step || 0);
+  },
+  rewardFlow(kind, step) {
+    const P = RUN.pending; if (P) { P.stage = 'reward'; P.kind = kind; P.step = step; saveRun(); }
+    if (kind === 'mini') UI.abilityReward(() => UI.map());
+    else if (kind === 'elite') UI.gearReward(() => UI.map(), 'Botín del desafío: elige una pieza', 0);
+    else if (kind === 'boss') {
+      if (step === 0) UI.abilityReward(() => UI.rewardFlow('boss', 1));
+      else UI.gearReward(() => { RUN.pending = null; UI.nextFloor(); }, 'Botín del jefe: elige una pieza', 1);
+    } else UI.map();
+  },
   enterNode(n) {
-    RUN.pos = { r: n.r, c: n.c }; n.done = true; saveRun();
+    RUN.pos = { r: n.r, c: n.c }; n.done = true; RUN.pending = { r: n.r, c: n.c, stage: 'enter' }; saveRun();
     const t = n.t;
     if (t === 'combate') UI.fight('common');
     else if (t === 'minijefe') UI.fight('mini');
@@ -3087,18 +3118,16 @@ const UI = {
     Audio8.play(enc.kind === 'final' ? 'titulo' : FLOORS[Math.min(RUN.floor, FLOORS.length - 1)].music);
     if (enc.kind === 'final') { UI.victory(); return; }
     if (res.log.length) Audio8.sfx('levelup');
-    const next = () => {
-      if (enc.kind === 'mini') UI.abilityReward(() => UI.map());
-      else if (enc.kind === 'elite') UI.gearReward(() => UI.map(), 'Botín del desafío: elige una pieza', 0);
-      else if (enc.kind === 'boss') UI.abilityReward(() => UI.gearReward(() => UI.nextFloor(), 'Botín del jefe: elige una pieza', 1));
-      else UI.map();
-    };
+    if (RUN.pending) { if (['mini', 'elite', 'boss'].includes(enc.kind)) Object.assign(RUN.pending, { stage: 'reward', kind: enc.kind, step: 0 }); else RUN.pending = null; }
+    saveRun();
+    const next = () => UI.rewardFlow(enc.kind, 0);
     const extra = { mini: 'Ahora eliges una habilidad.', elite: 'Ahora eliges una pieza de equipo.', boss: 'Ahora eliges una habilidad y una pieza de equipo.' }[enc.kind];
     UI.result(enc.kind === 'boss' ? '¡Jefe derrotado!' : enc.kind === 'mini' ? '¡Minijefe derrotado!' : enc.kind === 'elite' ? '¡Desafío superado!' : 'Victoria',
       null, res.before, next, extra ? [extra] : []);
   },
   // pantalla común de resultado: texto + lista de lo ganado y perdido
   result(title, story, before, next, notes, img) {
+    if (RUN && RUN.pending && RUN.pending.stage === 'enter') { RUN.pending = null; saveRun(); }
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
     const list = before ? diffSnap(before) : [];
     const box = h('div', { class: 'gains' });
@@ -3257,7 +3286,7 @@ const UI = {
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
     const opts = recruitOptions();
     if (!opts.length) {
-      const a = randomItem(), b = randomItem(), c = randomItem(); addItem(a); addItem(b); addItem(c); saveRun();
+      const a = randomItem(), b = randomItem(), c = randomItem(); addItem(a); addItem(b); addItem(c); RUN.pending = null; saveRun();
       el.append(win('Una celda vacía', vimg('nd_reclutar'), h('p', { class: 'story' }, 'Ya viajáis todos juntos. En la celda solo quedan provisiones.'),
         h('p', {}, `Obtenido: ${ITEMS[a].name}, ${ITEMS[b].name} y ${ITEMS[c].name}.`), btn('Seguir', () => UI.map(), 'gold')));
       return;
