@@ -153,6 +153,18 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .skrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .eqi[disabled] { opacity: .45; }
 /* combate */
 #s-battle { padding: 0; background: #07060e; }
+.bwrap { position: relative; }
+.bauto { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 6px; z-index: 3; }
+.bauto button { font: inherit; font-size: 13px; font-weight: 800; color: #fff; background: rgba(10,10,30,.7); border: 2px solid rgba(255,255,255,.45); border-radius: 16px; padding: 5px 11px; min-height: 34px; letter-spacing: .5px; }
+.bauto button.on { background: linear-gradient(180deg, #c89a2c, #7a5212); border-color: #ffe9a8; box-shadow: 0 0 10px rgba(255,210,90,.6); }
+.hero-card.picked { border-color: var(--gold); background: rgba(255,210,90,.12); }
+.hc-left { position: relative; }
+.hc-pick { position: absolute; left: 0; top: 0; font-weight: 800; color: #201400; background: var(--gold); border-radius: 10px; padding: 1px 7px; font-size: 13px; }
+.hc-pick:empty { display: none; }
+.hc-keep { font-size: 13px; color: #ffe9a8; margin-top: 4px; }
+.rank { color: var(--gold); font-size: 15px; }
+.stickybar { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(16,20,90,0), #10145a 40%); padding-top: 10px; }
+small.keep { color: #ffe9a8; }
 #bcanvas { width: 100%; aspect-ratio: 256 / 184; display: block; image-rendering: pixelated; background: #000; touch-action: manipulation; }
 .band { height: 168px; padding: 6px 6px 4px; background: linear-gradient(180deg, #1c2470, #10145a); border-top: 2px solid #dfe4ff; border-bottom: 2px solid #dfe4ff; display: flex; flex-direction: column; }
 .bhead { display: flex; justify-content: space-between; align-items: center; color: var(--gold); font-weight: 700; font-size: 16px; padding: 0 2px 5px; text-shadow: 1px 1px 0 #000; }
@@ -516,7 +528,7 @@ const ENEMIES = {
                skills: ['poda', 'marchitar', 'ceniza', 'espinas'], weak: ['fuego'] },
   cartero:   { name: 'El Cartero de Tinta', boss: true, emotion: 'Remordimiento', hp: 2900, atk: 26, mag: 30, def: 16, res: 18, spd: 14, xp: 360, gold: 300,
                skills: ['cartas_no_enviadas', 'mancha', 'dedo_acusador', 'lamento'], weak: ['agua', 'luz'] },
-  baul:      { name: 'El Baúl de los Recuerdos', boss: true, emotion: 'Olvido', hp: 3200, atk: 31, mag: 24, def: 20, res: 15, spd: 12, xp: 390, gold: 320,
+  baul:      { name: 'El Baúl de los Recuerdos', boss: true, emotion: 'Olvido', hp: 2900, atk: 31, mag: 24, def: 20, res: 15, spd: 12, xp: 390, gold: 320,
                skills: ['tragar_recuerdos', 'mordisco', 'recuerdo', 'embestida'], weak: ['rayo'], rage: true },
   velada:    { name: 'La Velada', boss: true, emotion: 'Duelo', hp: 2800, atk: 25, mag: 29, def: 17, res: 20, spd: 14, xp: 420, gold: 340,
                skills: ['nana_de_nieve', 'abrazo_frio', 'nudo_garganta', 'llanto'], weak: ['fuego', 'luz'] },
@@ -746,6 +758,7 @@ const UPGRADES = {
   saber:     { name: 'Saber',     desc: '+6% de experiencia por nivel', max: 6, cost: l => 40 + l * 35 },
   bolsa:     { name: 'Bolsa',     desc: '+30 de oro inicial por nivel', max: 4, cost: l => 25 + l * 20 },
   dados:     { name: 'Dados',     desc: '+1 reroll por piso por nivel', max: 2, cost: l => 70 + l * 60 },
+  compania:  { name: 'Compañía',  desc: 'Empiezas la partida con un héroe más por nivel (hasta llevarlos a todos)', max: 11, cost: l => 60 + l * 55 },
   provisiones:{ name: 'Provisiones', desc: 'Empezar con objetos (nv1: 2 pociones · nv2: +éter · nv3: +pluma de fénix)', max: 3, cost: l => 30 + l * 35 },
 };
 
@@ -935,6 +948,14 @@ function repairMeta() {
   ['bruno', 'albina', 'ruca'].forEach(h => { if (!META.unlocked.includes(h)) META.unlocked.push(h); });
   META.up = META.up || {}; for (const k in META.up) { if (!UPGRADES[k]) delete META.up[k]; else META.up[k] = Math.min(META.up[k], UPGRADES[k].max); }
   ['ecos', 'runs', 'best', 'wins'].forEach(k => { META[k] = Math.max(0, Number(META[k]) || 0); });
+  META.rank = META.rank || {}; for (const k in META.rank) { if (!HEROES[k]) delete META.rank[k]; else META.rank[k] = clamp(Number(META.rank[k]) || 0, 0, RANK_MAX); }
+  META.legacy = META.legacy || {};
+  for (const id in META.legacy) {
+    if (!HEROES[id]) { delete META.legacy[id]; continue; }
+    const L = META.legacy[id]; L.equip = L.equip || {}; SLOTS.forEach(k => { if (L.equip[k] && (!EQUIP[L.equip[k]] || !EQUIP[L.equip[k]].tier)) delete L.equip[k]; });
+    L.passives = (L.passives || []).filter(k => SKILLS[k] && SKILLS[k].owner === id); L.skills = (L.skills || []).filter(k => SKILLS[k] && SKILLS[k].owner === id && k !== HEROES[id].start);
+  }
+  META.auto = !!META.auto; META.fast = !!META.fast;
   META.v = SAVE_V;
 }
 function loadMeta() {
@@ -1001,6 +1022,40 @@ const Cloud = {
 function touchSave() { Cloud.setLocalAt(Date.now()); Cloud.queue(); }
 const upLvl = k => META.up[k] || 0;
 
+// ---------------- Rango de héroe y legado (lo que se conserva entre partidas) ----------------
+const RANK_MAX = 10;
+const rankOf = id => (META.rank && META.rank[id]) || 0;
+const rankCost = r => 30 + r * 30;
+const RANK_PERKS = [
+  [1, 'Empieza a nivel 2 (+1 nivel por rango)'], [2, 'Conserva su arma'], [3, 'Conserva 1 pasiva'], [4, 'Conserva su armadura'],
+  [5, 'Conserva 1 habilidad aprendida'], [6, 'Conserva su accesorio'], [7, 'Conserva 2 pasivas'], [8, 'Conserva escudo o segunda arma'],
+  [9, 'Conserva 2 habilidades aprendidas'], [10, 'Conserva todas sus pasivas'],
+];
+function rankKeeps(r) {
+  return { slots: ['weapon', 'armor', 'acc', 'off'].filter((k, i) => r >= [2, 4, 6, 8][i]),
+    passives: r >= 10 ? 99 : r >= 7 ? 2 : r >= 3 ? 1 : 0, skills: r >= 9 ? 2 : r >= 5 ? 1 : 0 };
+}
+const eqTier = e => (e && EQUIP[e] ? EQUIP[e].tier || 0 : -1);
+// al terminar una partida, cada héroe guarda su mejor equipo y lo aprendido (se usa según su rango)
+function saveLegacy(run) {
+  if (!run || !run.heroes) return;
+  META.legacy = META.legacy || {};
+  for (const id in run.heroes) {
+    const h = run.heroes[id]; const L = META.legacy[id] || (META.legacy[id] = { equip: {}, passives: [], skills: [] });
+    SLOTS.forEach(k => { const e = h.equip[k]; if (e && eqTier(e) > 0 && eqTier(e) >= eqTier(L.equip[k])) L.equip[k] = e; });
+    L.passives = [...new Set(h.passives.concat(L.passives))].filter(k => SKILLS[k] && SKILLS[k].owner === id).slice(0, 6);
+    L.skills = [...new Set(h.skills.filter(k => k !== HEROES[id].start).concat(L.skills))].filter(k => SKILLS[k] && SKILLS[k].owner === id).slice(0, 6);
+  }
+}
+function legacyPreview(id) {
+  const L = (META.legacy || {})[id], K = rankKeeps(rankOf(id)), out = [];
+  if (!L) return out;
+  K.slots.forEach(k => { if (L.equip[k] && slotUsable(id, k)) out.push(EQUIP[L.equip[k]].name); });
+  L.passives.slice(0, K.passives).forEach(k => out.push(SKILLS[k].name));
+  L.skills.slice(0, K.skills).forEach(k => out.push(SKILLS[k].name));
+  return out;
+}
+
 // ---------------- Partida ----------------
 let RUN = null;
 function saveRun() { try { if (RUN) localStorage.setItem(RUN_KEY, JSON.stringify(RUN)); else localStorage.removeItem(RUN_KEY); } catch (e) {} touchSave(); }
@@ -1052,15 +1107,25 @@ function makeHero(id, lvl) {
   const h = { id, lvl: 1, xp: 0, hp: 1, mp: 1, ko: false,
     equip: { weapon: eq[0], off: eq[1] || null, armor: 'ropa0', acc: null },
     skills: [H.start], passives: [], bonus: { atk: 0, mag: 0, spd: 0, def: 0, res: 0, hp: 0 } };
-  while (h.lvl < (lvl || 1)) h.lvl++;
+  const r = rankOf(id), K = rankKeeps(r), L = (META.legacy || {})[id];
+  if (L) {
+    K.slots.forEach(k => { const e = L.equip[k]; if (e && EQUIP[e] && slotUsable(id, k) && (k !== 'off' || canEquip(id, e, 'off'))) h.equip[k] = e; });
+    h.passives = L.passives.slice(0, K.passives);
+    h.skills = h.skills.concat(L.skills.slice(0, K.skills));
+  }
+  lvl = Math.max(lvl || 1, Math.min(50, 1 + r));
+  while (h.lvl < lvl) h.lvl++;
   const s = heroStats(h); h.hp = s.hp; h.mp = s.mp;
   return h;
 }
 
-function newRun(startHero) {
-  RUN = { floor: 0, map: null, pos: null, party: [startHero], bench: [], heroes: {}, gold: 60 + upLvl('bolsa') * 30,
+const startSlots = () => 1 + upLvl('compania');
+function newRun(ids) {
+  ids = (Array.isArray(ids) ? ids : [ids]).filter(id => HEROES[id]).slice(0, startSlots());
+  const startHero = ids[0];
+  RUN = { floor: 0, map: null, pos: null, party: ids.slice(0, 4), bench: ids.slice(4), heroes: {}, gold: 60 + upLvl('bolsa') * 30,
     items: {}, gear: [], groupPassives: [], rerolls: 2 + upLvl('dados'), stats: { minis: 0, bosses: 0, battles: 0 }, seen: [], finished: false };
-  RUN.heroes[startHero] = makeHero(startHero, 1);
+  ids.forEach(id => { RUN.heroes[id] = makeHero(id, 1); });
   const pv = upLvl('provisiones');
   if (pv >= 1) RUN.items.pocion = 2;
   if (pv >= 2) RUN.items.eter = 1;
@@ -1095,6 +1160,8 @@ function heroStats(h) {
     if (groupHas('nana_rota')) s.hp *= 1.1; if (groupHas('canto_valor')) s.atk *= 1.1; if (groupHas('luz_interior')) s.mag *= 1.1;
     if (groupHas('pies_ligeros')) s.spd *= 1.08; if (groupHas('raices')) { s.def *= 1.1; s.res *= 1.1; }
   }
+  const rk = 1 + 0.05 * rankOf(h.id);
+  for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res']) s[k] *= rk;
   s.hp *= 1 + 0.05 * upLvl('vitalidad');
   s.atk *= 1 + 0.03 * upLvl('fuerza'); s.mag *= 1 + 0.03 * upLvl('fuerza');
   s.def *= 1 + 0.03 * upLvl('coraza'); s.res *= 1 + 0.03 * upLvl('coraza');
@@ -1244,7 +1311,8 @@ function recruit(id) {
 
 // ---------------- Ecos al terminar ----------------
 function ecosFor(run, won) {
-  return run.floor * 15 + run.stats.minis * 8 + run.stats.bosses * 30 + (run.stats.battles || 0) * 3 + (won ? 120 : 0);
+  const f = run.floor;
+  return f * 18 + f * f * 3 + run.stats.minis * 10 + run.stats.bosses * 35 + (run.stats.battles || 0) * 3 + (won ? 200 : 0);
 }
 
 // ---------------- Optimizar equipo ----------------
@@ -1385,8 +1453,10 @@ let B = null;
 
 function scaleEnemy(base, floor) {
   const f = floor;
-  return { hp: Math.round(base.hp * (1 + 0.42 * f + 0.018 * f * f)), atk: base.atk * (1 + 0.21 * f + 0.009 * f * f), mag: base.mag * (1 + 0.21 * f + 0.009 * f * f),
-    def: base.def * (1 + 0.2 * f), res: base.res * (1 + 0.2 * f), spd: base.spd + f * 0.6, crit: 0.05, eva: 0, immune: [] };
+  // la dificultad crece más deprisa cuanto más alto estás
+  const off = 1 + 0.22 * f + 0.016 * f * f;
+  return { hp: Math.round(base.hp * (1 + 0.45 * f + 0.035 * f * f)), atk: base.atk * off, mag: base.mag * off,
+    def: base.def * (1 + 0.22 * f + 0.01 * f * f), res: base.res * (1 + 0.22 * f + 0.01 * f * f), spd: base.spd + f * 0.7, crit: 0.05 + f * 0.004, eva: 0, immune: [] };
 }
 
 function startBattle(enc, onEnd) {
@@ -1639,6 +1709,55 @@ function execute(a) {
     });
   }
 }
+// ---------------- combate automático ----------------
+function autoChoose(u) {
+  const foes = aliveOf('enemy'), mates = aliveOf('ally'); if (!foes.length) return null;
+  const silenced = has(u, 'silencio');
+  const sks = silenced ? [] : u.h.skills.map(k => [k, SKILLS[k]]).filter(([k, S]) => S && S.type !== 'passive' && (S.mp || 0) <= u.mp);
+  const A = (k, S, targets) => ({ actor: u, kind: 'skill', skill: S, skId: k, targets });
+  const I = (id, targets) => ({ actor: u, kind: 'item', item: id, targets });
+  // 1) levantar a un caído
+  const ko = B.allies.filter(a => !a.alive);
+  if (ko.length) {
+    const rv = sks.find(([k, S]) => S.kind === 'revive'); if (rv) return A(rv[0], rv[1], [ko[0]]);
+    if (RUN.items.fenix && mates.length <= 2) return I('fenix', [ko[0]]);
+  }
+  // 2) curar
+  const hurt = mates.slice().sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp);
+  const low = hurt[0], lowP = low.hp / low.maxhp, groupHurt = mates.filter(a => a.hp / a.maxhp < 0.6).length;
+  const heals = sks.filter(([k, S]) => S.kind === 'heal');
+  if (groupHurt >= 2) { const g = heals.find(([k, S]) => S.target === 'allies'); if (g) return A(g[0], g[1], mates); }
+  if (lowP < 0.45) {
+    const one = heals.find(([k, S]) => S.target === 'ally') || heals.find(([k, S]) => S.target === 'allies');
+    if (one) return A(one[0], one[1], one[1].target === 'allies' ? mates : [low]);
+    if (lowP < 0.3) { const it = ['hipocion', 'pocion'].find(i => RUN.items[i]); if (it) return I(it, [low]); }
+  }
+  if (u.mp < u.maxmp * 0.12 && RUN.items.eter && u.maxmp >= 30) return I('eter', [u]);
+  // 3) un refuerzo al principio del combate
+  u.autoUsed = u.autoUsed || {};
+  const buff = sks.find(([k, S]) => S.kind === 'buff' && !u.autoUsed[k] && (S.target === 'allies' || S.target === 'ally' || S.target === 'self'));
+  if (buff && B.t < 25 && Math.random() < 0.5) {
+    u.autoUsed[buff[0]] = 1; const S = buff[1];
+    return A(buff[0], S, S.target === 'allies' ? mates : S.target === 'self' ? [u] : [mates.find(m => m !== u) || u]);
+  }
+  // 4) el golpe que más daño hace (debilidades, varios enemigos, el más tocado primero)
+  const target = foes.slice().sort((a, b) => a.hp - b.hp)[0];
+  const est = (S, isMag, t) => (isMag ? u.s.mag : u.s.atk) * (S.power || 1) * (S.hits || 1) * (S.elem && t.E && t.E.weak.includes(S.elem) ? 1.5 : 1);
+  let best = { act: { actor: u, kind: 'attack', targets: [target] }, sc: est(attackSkill(u), false, target) };
+  sks.forEach(([k, S]) => {
+    if (!['phys', 'mag'].includes(S.kind) || !(S.power > 0)) return;
+    const isMag = S.kind === 'mag';
+    if (isMag && S.target === 'enemy' && foes.every(t => has(t, 'reflejo'))) return;
+    let sc, tg;
+    if (S.target === 'enemies' || S.target === 'randomEnemies') { sc = foes.reduce((a, t) => a + est(S, isMag, t), 0) * (S.target === 'enemies' ? 1 : 0.8 / foes.length * (S.hits || 1)); tg = foes; }
+    else if (S.target === 'enemy') { tg = [foes.filter(t => !(isMag && has(t, 'reflejo'))).slice().sort((a, b) => est(S, isMag, b) / Math.max(1, b.hp) - est(S, isMag, a) / Math.max(1, a.hp))[0]]; sc = est(S, isMag, tg[0]); }
+    else return;
+    sc *= 1 - Math.min(0.35, (S.mp || 0) / Math.max(1, u.mp) * 0.5);
+    if (sc > best.sc) best = { act: A(k, S, tg), sc };
+  });
+  return best.act;
+}
+
 function attackSkill(u) {
   if (u.side === 'enemy') return ESKILLS.golpe;
   const H = HEROES[u.id];
@@ -1802,7 +1921,7 @@ function frozen() { return ['skills', 'items', 'target', 'swap'].includes(B.ui);
 
 function loop(now) {
   if (!B) return;
-  const dt = Math.min(0.05, (now - B.last) / 1000) * (window.__speed || 1); B.last = now; B.t += dt;
+  const dt = Math.min(0.05, (now - B.last) / 1000) * (window.__speed || 1) * (META.fast ? 2 : 1); B.last = now; B.t += dt;
   if (!B.over) update(dt);
   render();
   UI.updateBattlePanel();
@@ -1869,7 +1988,7 @@ function update(dt) {
   // menú automático para el primer héroe listo
   if (B.ui === 'idle' && !B.over) {
     const r = B.allies.find(a => a.alive && a.ready && !a.queued);
-    if (r) UI.openCommand(r);
+    if (r) { if (META.auto) { const a = autoChoose(r); if (a) queueAction(a); else r.ready = false; } else UI.openCommand(r); }
   }
 }
 
@@ -2322,7 +2441,7 @@ const UI = {
   confirmNew() {
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
     el.append(win('¿Empezar de nuevo?', h('p', {}, 'Tienes una partida a medias. Si empiezas otra, se pierde.'),
-      h('div', { class: 'row' }, btn('Sí, empezar', () => { RUN = null; saveRun(); UI.intro(); }, 'gold'), btn('No, volver', () => UI.title(), 'ghost'))));
+      h('div', { class: 'row' }, btn('Sí, empezar', () => { saveLegacy(RUN); saveMeta(); RUN = null; saveRun(); UI.intro(); }, 'gold'), btn('No, volver', () => UI.title(), 'ghost'))));
   },
   help() {
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
@@ -2379,16 +2498,30 @@ const UI = {
   },
   choose() {
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
+    const max = Math.min(startSlots(), META.unlocked.length);
+    const sel = [];
     const grid = h('div', { class: 'hero-grid' });
+    const go = h('button', { class: 'btn gold', onclick: () => { if (!sel.length) return; Audio8.sfx('ok'); newRun(sel.slice()); UI.floorIntro(); } });
+    const refresh = () => {
+      grid.querySelectorAll('.hero-card').forEach(c => { const i = sel.indexOf(c.dataset.id); c.classList.toggle('picked', i >= 0); const b = c.querySelector('.hc-pick'); if (b) b.textContent = i >= 0 ? (i < 4 ? `✔ ${i + 1}` : '✔ banquillo') : ''; });
+      go.textContent = sel.length ? `Empezar (${sel.length}/${max})` : 'Elige al menos uno'; go.disabled = !sel.length;
+    };
     HERO_ORDER.forEach(id => {
-      const H = HEROES[id]; const ok = META.unlocked.includes(id);
-      grid.append(h('div', { class: 'hero-card ' + (ok ? '' : 'locked'), onclick: () => { if (!ok) return; Audio8.sfx('ok'); newRun(id); UI.floorIntro(); } },
-        h('div', { class: 'hc-left' }, spriteImg('h_' + id, 2)),
-        h('div', { class: 'hc-right' }, h('div', { class: 'hc-name' }, H.name), h('div', { class: 'hc-sub' }, `${H.title} · ${H.race}`),
-          statBars(id), heroFacts(id),
+      const H = HEROES[id]; const ok = META.unlocked.includes(id); const r = rankOf(id); const keep = ok ? legacyPreview(id) : [];
+      grid.append(h('div', { class: 'hero-card ' + (ok ? '' : 'locked'), 'data-id': id, onclick: () => {
+          if (!ok) return; Audio8.sfx('menu');
+          if (max === 1) { sel.length = 0; sel.push(id); Audio8.sfx('ok'); newRun(sel.slice()); UI.floorIntro(); return; }
+          const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < max) sel.push(id); refresh(); } },
+        h('div', { class: 'hc-left' }, spriteImg('h_' + id, 2), h('div', { class: 'hc-pick' })),
+        h('div', { class: 'hc-right' }, h('div', { class: 'hc-name' }, H.name, r ? h('span', { class: 'rank' }, ` ★${r}`) : null), h('div', { class: 'hc-sub' }, `${H.title} · ${H.race}`),
+          statBars(id, 1 + r), heroFacts(id),
+          keep.length ? h('div', { class: 'hc-keep' }, 'Conserva: ' + keep.join(' · ')) : null,
           ok ? h('div', { class: 'hc-desc' }, H.desc) : h('div', { class: 'hc-lock' }, `🔒 Se compra en el Taller (${HERO_PRICE[id]} ecos)`))));
     });
-    el.append(win('Elige con quién empiezas', grid, btn('Volver', () => UI.title(), 'ghost')));
+    const title = max > 1 ? `Elige tu grupo · hasta ${max} héroes` : 'Elige con quién empiezas';
+    const note = max > 1 ? h('p', { class: 'story' }, 'Toca para elegir. Los cuatro primeros luchan; el resto espera en el banquillo.') : null;
+    el.append(win(title, note, grid, max > 1 ? h('div', { class: 'row stickybar' }, btn('Volver', () => UI.title(), 'ghost'), go) : btn('Volver', () => UI.title(), 'ghost')));
+    refresh();
   },
   floorIntro() {
     const F = FLOORS[RUN.floor];
@@ -2479,11 +2612,16 @@ const UI = {
     const el = $('#s-battle');
     if (!el.dataset.built) {
       el.dataset.built = '1';
-      el.append(h('canvas', { id: 'bcanvas' }), h('div', { id: 'b-menu', class: 'band' }), h('div', { class: 'win party', id: 'b-party' }));
+      el.append(h('div', { class: 'bwrap' }, h('canvas', { id: 'bcanvas' }),
+          h('div', { class: 'bauto' },
+            h('button', { id: 'b-auto', onclick: () => { META.auto = !META.auto; saveMeta(); Audio8.sfx('menu'); if (META.auto && B && B.ui !== 'idle' && !B.over) closeMenus(); UI.autoBtns(); } }, 'AUTO'),
+            h('button', { id: 'b-fast', onclick: () => { META.fast = !META.fast; saveMeta(); Audio8.sfx('menu'); UI.autoBtns(); } }, '⏩ x2'))),
+        h('div', { id: 'b-menu', class: 'band' }), h('div', { class: 'win party', id: 'b-party' }));
       setupCanvas($('#bcanvas'));
     }
-    resizeCanvas(); UI.hideBattleMenus(); UI.buildPanel();
+    resizeCanvas(); UI.hideBattleMenus(); UI.buildPanel(); UI.autoBtns();
   },
+  autoBtns() { const a = $('#b-auto'), f = $('#b-fast'); if (a) a.classList.toggle('on', !!META.auto); if (f) f.classList.toggle('on', !!META.fast); },
   buildPanel() {
     const pe = $('#b-party'); pe.innerHTML = '';
     B.allies.forEach((u, i) => {
@@ -2521,7 +2659,7 @@ const UI = {
     });
     // franja en reposo: quién está listo
     if (B.ui === 'idle') {
-      const m = $('#b-menu'); const txt = B.over ? '' : 'Esperando turno…';
+      const m = $('#b-menu'); const txt = B.over ? '' : META.auto ? 'Combate automático · toca AUTO para mandar tú' : 'Esperando turno…';
       if (m.dataset.idle !== txt) { m.dataset.idle = txt; m.innerHTML = ''; m.append(h('div', { class: 'idle' }, txt)); }
     }
   },
@@ -2684,6 +2822,7 @@ const UI = {
     const e = ecosFor(RUN, won);
     META.ecos += e; META.runs++; META.best = Math.max(META.best, won ? FLOORS.length + 1 : RUN.floor + 1); if (won) META.wins++;
     saveMeta();
+    saveLegacy(RUN); saveMeta();
     const st = RUN.stats; RUN.finished = true; RUN = null; saveRun();
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
     if (!won) Audio8.play('titulo');
@@ -2691,6 +2830,7 @@ const UI = {
       h('p', {}, won ? 'Lirio vuelve a sentir.' : 'Os quedáis dormidos en la torre… por ahora.'),
       h('p', {}, `Combates: ${st.battles} · Minijefes: ${st.minis} · Jefes: ${st.bosses}`),
       h('p', { class: 'lvl' }, `+${e} ecos (total: ${META.ecos})`),
+      h('p', { class: 'story' }, 'Cada héroe guarda su mejor equipo y lo aprendido. Súbele el rango en el Taller para conservarlo en la próxima partida.'),
       h('div', { class: 'row' }, btn('Taller', () => UI.taller(), 'gold'), btn('Título', () => UI.title()))));
   },
 
@@ -2963,8 +3103,21 @@ const UI = {
       ups.append(h('div', { class: 'shoprow' }, h('span', {}, h('b', {}, `${U.name} ${l}/${U.max}`), h('small', {}, ' ' + U.desc)),
         max ? h('small', {}, 'Máx.') : btn(`${c}`, () => { if (META.ecos < c) return; META.ecos -= c; META.up[k] = l + 1; saveMeta(); Audio8.sfx('levelup'); UI.taller(); }, 'small', META.ecos < c)));
     });
+    const ranks = h('div', {});
+    HERO_ORDER.filter(id => META.unlocked.includes(id)).forEach(id => {
+      const r = rankOf(id), c = rankCost(r), max = r >= RANK_MAX;
+      const next = RANK_PERKS.find(p => p[0] === r + 1);
+      const keep = legacyPreview(id);
+      ranks.append(h('div', { class: 'shoprow' }, spriteImg('h_' + id, 1),
+        h('span', {}, h('b', {}, `${HEROES[id].name} ★${r}/${RANK_MAX}`),
+          h('small', {}, max ? ' Rango máximo.' : ` Siguiente: +5% a todo · ${next[1]}.`),
+          keep.length ? h('small', { class: 'keep' }, h('br'), 'Conserva: ' + keep.join(' · ')) : null),
+        max ? h('small', {}, 'Máx.') : btn(`${c}`, () => { if (META.ecos < c) return; META.ecos -= c; META.rank[id] = r + 1; saveMeta(); Audio8.sfx('levelup'); UI.taller(); }, 'small', META.ecos < c)));
+    });
     el.append(win(`Taller · ${fmt(META.ecos)} ecos`, h('p', { class: 'story' }, 'Los ecos son lo que queda de cada intento. Aquí se convierten en algo útil.'),
-      h('div', { class: 'sub' }, 'Héroes'), heroes, h('div', { class: 'sub' }, 'Mejoras permanentes'), ups, btn('Volver', () => UI.title(), 'gold')));
+      h('div', { class: 'sub' }, 'Rango de los héroes'),
+      h('p', { class: 'story' }, 'Al acabar cada partida, cada héroe guarda su mejor equipo y sus habilidades. Con más rango es más fuerte, empieza a más nivel y conserva más cosas.'),
+      ranks, h('div', { class: 'sub' }, 'Héroes'), heroes, h('div', { class: 'sub' }, 'Mejoras permanentes'), ups, btn('Volver', () => UI.title(), 'gold')));
   },
 };
 
