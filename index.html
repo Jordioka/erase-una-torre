@@ -127,6 +127,42 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .gicon { font-size: 28px; width: 48px; text-align: center; color: var(--gold); }
 .c-who { font-size: 12px; opacity: .8; } .c-name { font-weight: bold; color: var(--gold); } .c-type { font-size: 12px; color: #b8c8ff; } .c-desc { font-size: 13px; }
 .c-lock { font-size: 11px; color: #ffb0b0; grid-column: 2; }
+.shophead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.shophead .wtitle { margin: 0; border: 0; }
+.goldpill { font-weight: 800; font-size: 17px; color: #2a1800; background: linear-gradient(180deg, #ffe08a, #d49a2a); border: 2px solid #fff3c4; border-radius: 20px; padding: 3px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.tabs { display: flex; gap: 4px; margin: 8px 0 2px; }
+.tab { flex: 1; font: inherit; font-size: 14px; font-weight: 800; color: #c8ceff; background: rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.18); border-radius: 10px; padding: 9px 2px; }
+.tab.on { color: #2a1800; background: linear-gradient(180deg, #ffe08a, #d49a2a); border-color: #fff3c4; }
+.elist { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.ent { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 10px; }
+.ent.tap { cursor: pointer; } .ent.sold { opacity: .45; }
+.ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; color: #fff; background: radial-gradient(circle at 35% 30%, #5a64c8, #20266e); border: 2px solid rgba(255,255,255,.3); }
+.ic.green { background: radial-gradient(circle at 35% 30%, #4fdc6a, #1a6a2a); } .ic.blue { background: radial-gradient(circle at 35% 30%, #5ab8ff, #1a4a8a); }
+.ic.gold { background: radial-gradient(circle at 35% 30%, #ffd86a, #9a6a14); } .ic.teal { background: radial-gradient(circle at 35% 30%, #5ae0d0, #127066); }
+.ic.orange { background: radial-gradient(circle at 35% 30%, #ff9a4a, #8a3a10); }
+.ic.tier1 { border-color: #d89a6a; } .ic.tier2 { border-color: #dfe6f0; box-shadow: 0 0 6px rgba(220,230,255,.5); }
+.ic.tier3 { border-color: #ffd86a; box-shadow: 0 0 8px rgba(255,210,90,.6); } .ic.tier4 { border-color: #d6a0ff; box-shadow: 0 0 10px rgba(200,140,255,.7); }
+.ic-face { width: 46px !important; height: 46px !important; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); background-color: #20266e; }
+.eb { min-width: 0; }
+.ent .nm { font-weight: 800; font-size: 16px; color: #fff; line-height: 1.2; } .cnt { color: var(--gold); }
+.tg { font-size: 12.5px; color: #aab2ee; margin-top: 2px; }
+.ds { font-size: 13.5px; color: #e4e7ff; margin-top: 3px; line-height: 1.3; }
+.chips2 { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.st { font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; white-space: nowrap; }
+.st.atk { color: #ff9a8a; background: rgba(255,90,70,.16); } .st.mag { color: #d4b0ff; background: rgba(170,110,255,.18); }
+.st.def { color: #ffd88a; background: rgba(255,200,80,.15); } .st.res { color: #8adcff; background: rgba(80,190,255,.15); }
+.st.hp { color: #8affa8; background: rgba(80,220,120,.15); } .st.mp { color: #9ad0ff; background: rgba(80,160,255,.15); } .st.spd { color: #fff; }
+.nt { font-size: 12.5px; font-weight: 800; color: #7cff9a; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .nt.no { color: #9aa0c8; font-weight: 600; }
+.price { font: inherit; font-weight: 800; font-size: 16px; min-width: 76px; padding: 11px 10px; border-radius: 12px; background: linear-gradient(180deg, #ffe08a, #c88a1a); border: 2px solid #fff3c4; color: #2a1800; cursor: pointer; }
+.price[disabled] { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.18); color: #ff8a8a; }
+.soldtag { font-size: 13px; font-weight: 800; color: #aab; }
+.pc-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .pc-top b { font-size: 16px; }
+.lv { font-size: 12.5px; font-weight: 800; color: var(--gold); } .tag.on { background: rgba(80,220,120,.25); color: #aaffc0; }
+.bars2 { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.bar2 { position: relative; height: 16px; border-radius: 8px; background: rgba(0,0,0,.45); overflow: hidden; }
+.bar2 i { position: absolute; left: 0; top: 0; bottom: 0; } .bar2.hp i { background: linear-gradient(90deg, #2aa84a, #4fdc6a); } .bar2.mp i { background: linear-gradient(90deg, #2a6ac8, #5ab8ff); }
+.bar2 span { position: relative; font-size: 11.5px; font-weight: 800; padding-left: 7px; line-height: 16px; text-shadow: 0 1px 2px #000; }
+.kot { color: #ff7a7a; font-weight: 800; margin-top: 4px; }
 .shoprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.1); cursor: pointer; }
 .shoprow.dim { opacity: .5; cursor: default; } .arrow { color: var(--gold); font-weight: bold; }
 .plist { display: flex; flex-direction: column; gap: 6px; }
@@ -763,167 +799,451 @@ const UPGRADES = {
 };
 
 // ===================================================================
-//  Audio chiptune: música y efectos generados con WebAudio
+//  Audio: orquesta sintetizada con WebAudio (cuerdas, metales, coro,
+//  arpa, timbales, campanas) + reverb. Temas propios para cada jefe.
 // ===================================================================
 const Audio8 = (() => {
-  let ctx = null, master = null, musicGain = null, sfxGain = null;
-  let muted = false, current = null, timer = null, step = 0, nextTime = 0;
+  let ctx = null, master = null, comp = null, musicGain = null, sfxGain = null, verb = null, verbIn = null;
+  let muted = false, current = null, timer = null, bus = null, pos = null;
   try { muted = localStorage.getItem('torre_mute') === '1'; } catch (e) {}
 
   const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
-  function freq(n) {
-    const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) return 0;
-    const midi = NOTE[m[1]] + (parseInt(m[2]) + 1) * 12;
-    return 440 * Math.pow(2, (midi - 69) / 12);
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function midi(n) { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? NOTE[m[1]] + (parseInt(m[2]) + 1) * 12 : null; }
+  function freq(n) { const m = midi(n); return m == null ? 0 : mtof(m); }
+
+  function makeVerb() {
+    const len = ctx.sampleRate * 2.4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const cv = ctx.createConvolver(); cv.buffer = ir; return cv;
   }
   function init() {
     if (ctx) return;
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ctx.destination);
-      musicGain = ctx.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master);
-      sfxGain = ctx.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(master);
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.6;
+      comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+      comp.connect(master); master.connect(ctx.destination);
+      musicGain = ctx.createGain(); musicGain.gain.value = 0.9; musicGain.connect(comp);
+      sfxGain = ctx.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(comp);
+      verb = makeVerb(); verbIn = ctx.createGain(); verbIn.gain.value = 0.32; verbIn.connect(verb); verb.connect(comp);
     } catch (e) { ctx = null; }
   }
-  function tone(type, f, t, dur, vol, dest, slide) {
-    if (!ctx || !f) return;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(dest || musicGain); o.start(t); o.stop(t + dur + 0.02);
+
+  // ---------------- utilidades de síntesis ----------------
+  function vca(t, a, peak, dur, rel, sus) {
+    const g = ctx.createGain(); sus = sus == null ? 1 : sus;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a);
+    if (sus < 1) g.gain.setTargetAtTime(peak * sus, t + a, Math.max(0.02, dur * 0.3));
+    g.gain.setTargetAtTime(0.0001, t + Math.max(a, dur), rel);
+    return g;
+  }
+  function out(node, dest, wet) { node.connect(dest || bus || musicGain); if (wet && verbIn) { const w = ctx.createGain(); w.gain.value = wet; node.connect(w); w.connect(verbIn); } }
+  function osc(type, f, t, end, det) { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det; o.start(t); o.stop(end); return o; }
+  function vib(o, t, end, depth, rate, delay) {
+    const l = ctx.createOscillator(), g = ctx.createGain(); l.frequency.value = rate || 5.5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(depth, t + (delay || 0.25));
+    l.connect(g); g.connect(o.detune); l.start(t); l.stop(end);
   }
   let noiseBuf = null;
-  function noise(t, dur, vol, dest, hp) {
-    if (!ctx) return;
-    if (!noiseBuf) {
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp || 800;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(dest || musicGain); s.start(t); s.stop(t + dur + 0.02);
+  function noiseSrc(t, end) {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.start(t); s.stop(end); return s;
   }
+  function filt(type, f, q) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; return b; }
 
-  // ---------------- pistas ----------------
-  // cada carácter/elemento = un paso; '-' sostiene, '.' silencio
-  const T = {
-    titulo: { bpm: 84, spb: 2, wave: 'triangle', box: true,
-      lead: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - A4 - - -',
-      bass: 'A2 - - - A2 - - - G2 - - - C3 - - - D3 - - - A2 - - - E2 - - - A2 - - - A2 - - - F2 - - - G2 - - - C3 - - - D3 - - - A2 - - - E2 - - - A2 - - -' },
-    mapa: { bpm: 100, spb: 2, wave: 'square', box: false,
-      lead: 'A4 . C5 . E5 - D5 . C5 . B4 . A4 - - . G4 . B4 . D5 - C5 . B4 . A4 . G4 - - . F4 . A4 . C5 - B4 . A4 . G#4 . A4 - B4 . C5 - B4 - A4 - G#4 - A4 - - - . . . .',
-      bass: 'A2 . A3 . A2 . A3 . G2 . G3 . G2 . G3 . F2 . F3 . F2 . F3 . E2 . E3 . E2 . E3 . D2 . D3 . E2 . E3 . A2 . A3 . A2 . A3 .',
-      drum: 'k . h . s . h . k . h . s . h h' },
-    combate: { bpm: 152, spb: 2, wave: 'square',
-      lead: 'D5 D5 F5 D5 G5 D5 A5 G5 F5 - E5 - D5 - C5 - D5 D5 F5 D5 G5 D5 A5 C6 A#5 - A5 - G5 - A5 - F5 F5 A5 F5 C6 A5 G5 F5 E5 - G5 - F5 - E5 - D5 - F5 - A5 - D6 - C6 A#5 A5 - G5 - F5 - E5 -',
-      bass: 'D2 D3 D2 D3 D2 D3 D2 D3 A#1 A#2 A#1 A#2 C2 C3 C2 C3 D2 D3 D2 D3 D2 D3 D2 D3 A#1 A#2 A#1 A#2 A1 A2 A1 A2 F2 F3 F2 F3 F2 F3 F2 F3 C2 C3 C2 C3 C2 C3 C2 C3 A#1 A#2 A#1 A#2 G1 G2 G1 G2 A1 A2 A1 A2 A1 A2 C#2 E2',
-      drum: 'k h s h k k s h k h s h k k s s' },
-    jefe: { bpm: 140, spb: 2, wave: 'sawtooth',
-      lead: 'E5 - E5 F5 E5 - D#5 - E5 - G5 - F#5 - E5 - B5 - A5 G5 F#5 - G5 - E5 - - - . . . . E5 - E5 F5 E5 - D#5 - E5 - C6 - B5 - A5 - G5 - A5 B5 C6 - B5 A5 B5 - - - - - . .',
-      bass: 'E2 E2 E3 E2 E2 E2 E3 E2 C2 C2 C3 C2 C2 C2 C3 C2 A1 A1 A2 A1 B1 B1 B2 B1 E2 E2 E3 E2 E2 E2 D#3 E3 E2 E2 E3 E2 E2 E2 E3 E2 C2 C2 C3 C2 C2 C2 C3 C2 A1 A1 A2 A1 B1 B1 B2 B1 B1 B1 B2 B1 B1 C2 C#2 D#2',
-      drum: 'k k s h k k s h k k s h k s s s' },
-    final: { bpm: 120, spb: 2, wave: 'square', box: true,
-      lead: 'A5 - - - E5 - - - F5 - E5 - D5 - C5 - B4 - - - G#4 - - - A4 - - - - - - - A5 - - - E5 - - - F5 - G5 - A5 - C6 - B5 - - - G#5 - - - A5 - - - - - - -',
-      bass: 'A1 A2 E2 A2 A1 A2 E2 A2 F1 F2 C2 F2 F1 F2 C2 F2 E1 E2 B1 E2 E1 E2 G#1 E2 A1 A2 E2 A2 A1 A2 C2 E2 A1 A2 E2 A2 A1 A2 E2 A2 F1 F2 C2 F2 D1 D2 A1 D2 E1 E2 B1 E2 E1 E2 G#1 E2 A1 A2 E2 A2 A1 E2 A2 C3',
-      drum: 'k . h . s . h h k . h k s . h h' },
+  // ---------------- instrumentos ----------------
+  const INST = {
+    strings(m, t, d, v) {
+      const f = mtof(m), end = t + d + 1.2, g = vca(t, 0.09, v, d, 0.22), lp = filt('lowpass', Math.min(5200, 900 + f * 3), 0.6);
+      [-9, 0, 9].forEach(c => { const o = osc('sawtooth', f, t, end, c); vib(o, t, end, 9, 5.2, 0.3); o.connect(lp); });
+      lp.connect(g); out(g, null, 0.6);
+    },
+    stacc(m, t, d, v) {   // cuerdas cortas (pizzicato/spiccato)
+      const f = mtof(m), end = t + 0.5, g = vca(t, 0.006, v, 0.05, 0.07), lp = filt('lowpass', 2400, 1);
+      [-6, 6].forEach(c => osc('sawtooth', f, t, end, c).connect(lp)); lp.connect(g); out(g, null, 0.45);
+    },
+    brass(m, t, d, v) {
+      const f = mtof(m), end = t + d + 0.8, g = vca(t, 0.035, v, d, 0.12, 0.8), lp = filt('lowpass', 300, 1.4);
+      lp.frequency.setValueAtTime(320, t); lp.frequency.linearRampToValueAtTime(Math.min(6000, 1400 + f * 4), t + 0.07); lp.frequency.setTargetAtTime(Math.min(3800, 900 + f * 2.5), t + 0.08, 0.15);
+      const o1 = osc('sawtooth', f, t, end, -5), o2 = osc('sawtooth', f, t, end, 6), o3 = osc('square', f / 2, t, end);
+      vib(o1, t, end, 7, 5, 0.35); vib(o2, t, end, 7, 5, 0.35);
+      const g3 = ctx.createGain(); g3.gain.value = 0.35; o3.connect(g3); g3.connect(lp);
+      o1.connect(lp); o2.connect(lp); lp.connect(g); out(g, null, 0.45);
+    },
+    horn(m, t, d, v) {   // trompa: más redonda
+      const f = mtof(m), end = t + d + 0.8, g = vca(t, 0.06, v, d, 0.18, 0.85), lp = filt('lowpass', Math.min(2200, 500 + f * 2), 0.8);
+      const o1 = osc('sawtooth', f, t, end, -4), o2 = osc('triangle', f, t, end, 4); vib(o1, t, end, 6, 4.8, 0.4);
+      o1.connect(lp); o2.connect(lp); lp.connect(g); out(g, null, 0.6);
+    },
+    lead(m, t, d, v) {   // flauta/oboe épico para melodías
+      const f = mtof(m), end = t + d + 0.6, g = vca(t, 0.03, v, d, 0.12, 0.85), lp = filt('lowpass', Math.min(7000, 2200 + f * 2), 0.7);
+      const o1 = osc('square', f, t, end), o2 = osc('triangle', f * 2, t, end, 3); vib(o1, t, end, 14, 5.6, 0.22); vib(o2, t, end, 14, 5.6, 0.22);
+      const g2 = ctx.createGain(); g2.gain.value = 0.5; o2.connect(g2); g2.connect(lp); o1.connect(lp); lp.connect(g); out(g, null, 0.5);
+    },
+    choir(m, t, d, v) {
+      const f = mtof(m), end = t + d + 1.5, g = vca(t, 0.22, v, d, 0.35), mix = ctx.createGain(); mix.gain.value = 1;
+      [-12, 0, 11].forEach(c => { const o = osc('sawtooth', f, t, end, c); vib(o, t, end, 10, 4.6 + Math.random(), 0.3); o.connect(mix); });
+      [[700, 6], [1150, 7], [2600, 8]].forEach(([ff, q], i) => { const b = filt('bandpass', ff, q), gg = ctx.createGain(); gg.gain.value = [1.4, 1, 0.5][i]; mix.connect(b); b.connect(gg); gg.connect(g); });
+      out(g, null, 0.9);
+    },
+    harp(m, t, d, v) {
+      const f = mtof(m), end = t + 1.6, g = vca(t, 0.004, v, 0.02, 0.5), g2 = vca(t, 0.004, v * 0.3, 0.01, 0.12);
+      osc('triangle', f, t, end).connect(g); osc('sine', f * 2, t, end).connect(g2); out(g, null, 0.55); out(g2, null, 0.4);
+    },
+    bell(m, t, d, v) {   // caja de música
+      const f = mtof(m), end = t + 2.2;
+      [[1, 1, 0.9], [2.76, 0.35, 0.35], [5.4, 0.15, 0.15], [2, 0.25, 0.6]].forEach(([r, a, dc]) => { const g = vca(t, 0.003, v * a, 0.01, dc); osc('sine', f * r, t, end).connect(g); out(g, null, 0.6); });
+    },
+    bass(m, t, d, v) {
+      const f = mtof(m), end = t + d + 0.4, g = vca(t, 0.005, v, d, 0.06, 0.7), lp = filt('lowpass', 520, 2);
+      lp.frequency.setValueAtTime(1400, t); lp.frequency.setTargetAtTime(420, t, 0.06);
+      osc('sawtooth', f, t, end).connect(lp); const s = osc('sine', f, t, end), gs = ctx.createGain(); gs.gain.value = 0.55; s.connect(gs); gs.connect(g);
+      lp.connect(g); out(g, null, 0.08);
+    },
+    timp(m, t, d, v) {
+      const f = mtof(m), end = t + 1.6, g = vca(t, 0.004, v, 0.02, 0.38), o = osc('sine', f * 1.08, t, end);
+      o.frequency.setTargetAtTime(f, t, 0.04); o.connect(g);
+      const n = noiseSrc(t, t + 0.25), lp = filt('lowpass', 380, 1), gn = vca(t, 0.002, v * 0.8, 0.01, 0.05); n.connect(lp); lp.connect(gn);
+      out(g, null, 0.5); out(gn, null, 0.4);
+    },
   };
-  T.piso1 = Object.assign({}, T.mapa, { transpose: 0 });
-  T.piso2 = Object.assign({}, T.mapa, { transpose: 2 });
-  T.piso3 = Object.assign({}, T.mapa, { transpose: -2 });
-  T.piso4 = Object.assign({}, T.mapa, { transpose: -5, bpm: 112 });
-  T.piso5 = Object.assign({}, T.titulo, { transpose: -3, bpm: 72 });
-  T.piso6 = Object.assign({}, T.titulo, { transpose: 1, bpm: 64 });
-  T.piso7 = Object.assign({}, T.mapa, { transpose: -7, bpm: 70 });
-  T.piso8 = Object.assign({}, T.mapa, { transpose: -4, bpm: 84 });
-  T.piso9 = Object.assign({}, T.titulo, { transpose: -6, bpm: 60 });
-  T.piso10 = Object.assign({}, T.titulo, { transpose: 5, bpm: 56 });
-  for (const k in T) {
-    const tr = T[k];
-    tr._lead = (tr.lead || '').split(' '); tr._bass = (tr.bass || '').split(' '); tr._drum = (tr.drum || '').split(' ');
-  }
-  function shift(n, s) {
-    if (!s || n === '-' || n === '.') return n;
-    const f = freq(n); return f * Math.pow(2, s / 12);
-  }
+  const DRUM = {
+    k(t, v) { const g = vca(t, 0.002, 0.55 * v, 0.01, 0.07), o = osc('sine', 140, t, t + 0.35); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); o.connect(g); out(g); },
+    s(t, v) { const n = noiseSrc(t, t + 0.3), b = filt('bandpass', 1900, 0.8), g = vca(t, 0.002, 0.34 * v, 0.01, 0.06); n.connect(b); b.connect(g); out(g, null, 0.35);
+      const o = osc('triangle', 200, t, t + 0.15), g2 = vca(t, 0.002, 0.2 * v, 0.01, 0.03); o.connect(g2); out(g2); },
+    r(t, v) { DRUM.s(t, 0.45 * v); },
+    h(t, v) { const n = noiseSrc(t, t + 0.12), b = filt('highpass', 7500), g = vca(t, 0.001, 0.08 * v, 0.005, 0.015); n.connect(b); b.connect(g); out(g); },
+    c(t, v) { const n = noiseSrc(t, t + 2.2), b = filt('highpass', 4200), g = vca(t, 0.002, 0.22 * v, 0.01, 0.5); n.connect(b); b.connect(g); out(g, null, 0.6); },
+    w(t, v) { const g = vca(t, 0.001, 0.22 * v, 0.005, 0.02); osc('sine', 1250, t, t + 0.1).connect(g); osc('triangle', 2100, t, t + 0.06).connect(g); out(g, null, 0.3); },
+    a(t, v) { [2210, 3180, 4720, 1580].forEach((f, i) => { const g = vca(t, 0.001, [0.16, 0.1, 0.07, 0.12][i] * v, 0.01, [0.5, 0.35, 0.25, 0.2][i]); osc('sine', f, t, t + 2).connect(g); out(g, null, 0.6); });
+      DRUM.s(t, 0.5 * v); },
+    g(t, v) { const n = noiseSrc(t, t + 2.5), b = filt('lowpass', 900, 1), g = vca(t, 0.3, 0.2 * v, 0.6, 0.8); n.connect(b); b.connect(g); out(g, null, 0.8); },   // gong / swell
+  };
 
-  function schedule() {
-    if (!ctx || !current) return;
-    const tr = T[current];
-    const stepDur = 60 / tr.bpm / tr.spb;
-    while (nextTime < ctx.currentTime + 0.15) {
-      const L = tr._lead, B = tr._bass, D = tr._drum;
-      const li = step % L.length, bi = step % B.length;
-      const ln = L[li];
-      if (ln && ln !== '-' && ln !== '.') {
-        let hold = 1; while (L[(li + hold) % L.length] === '-' && hold < 8) hold++;
-        const f = typeof shift(ln, tr.transpose) === 'number' ? shift(ln, tr.transpose) : freq(ln);
-        if (tr.box) { tone('triangle', f, nextTime, stepDur * hold * 0.95, 0.22); tone('sine', f * 2, nextTime, stepDur * 1.2, 0.06); }
-        else tone(tr.wave, f, nextTime, stepDur * hold * 0.9, tr.wave === 'sawtooth' ? 0.07 : 0.09);
+  // ---------------- acordes y estilos de acompañamiento ----------------
+  const QUAL = { '': [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], sus: [0, 5, 7] };
+  const ROOT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function chord(c) { const m = /^([A-G])([#b]?)(.*)$/.exec(c); const r = (ROOT[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12; return { r, iv: QUAL[m[3]] || QUAL[''] }; }
+  const ctone = (ch, i, base) => { const n = ch.iv.length, o = Math.floor(i / n), k = ((i % n) + n) % n; return base + ch.r + ch.iv[k] + 12 * o; };
+
+  const DR = {
+    battle: 'k h h h s h k h k h k h s h h h',
+    drive:  'k . h . s . h k k . h . s . h h',
+    gallop: 'k . k k s . k k k . k k s . s s',
+    heavy:  'k . . . a . . h k k . . a . . h',
+    march:  'k . r r s . r . k . r r s r s s',
+    light:  'k . . . h . . . k . . . h . h .',
+    tick:   'kw . w . hw . w . kw . w . hw . w w',
+    waltz:  'k . . . h . . . h . . .',
+    wwaltz: 'k . h . s . h . s . h h',
+    none:   '',
+  };
+  for (const k in DR) DR[k] = DR[k] ? DR[k].split(' ') : [];
+
+  function accomp(S, ch, s, t, st, bar, sec) {
+    const steps = S.beats * 4, lo = 36, mid = 48, dyn = sec.dyn || 1;
+    const P = st;
+    const barDur = st * steps;
+    switch (sec.acc) {
+      case 'drive': {
+        const bp = [0, 0, 12, 0];
+        INST.bass(ctone(ch, 0, lo) + bp[s % 4], t, P * 0.8, 0.16 * dyn);
+        if (s === 0) { ch.iv.slice(0, 3).forEach((x, i) => INST.strings(mid + 12 + ch.r + x + (i === 0 ? 12 : 0), t, barDur * 0.97, 0.026 * dyn)); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.42 * dyn); }
+        if ('x..x..x...x.x...'[s % 16] === 'x') ch.iv.slice(0, 3).forEach(x => INST.brass(mid + 12 + ch.r + x, t, P * 1.3, 0.03 * dyn));
+        break;
       }
-      const bn = B[bi];
-      if (bn && bn !== '-' && bn !== '.') {
-        let hold = 1; while (B[(bi + hold) % B.length] === '-' && hold < 8) hold++;
-        const f = typeof shift(bn, tr.transpose) === 'number' ? shift(bn, tr.transpose) : freq(bn);
-        tone('triangle', f, nextTime, stepDur * hold * 0.9, 0.2);
+      case 'gallop': {
+        if ('x.xx'[s % 4] === 'x') INST.bass(ctone(ch, 0, lo), t, P * 0.6, 0.17 * dyn);
+        INST.stacc(ctone(ch, [0, 1, 2, 1][s % 4] + 3, mid), t, P, 0.05 * dyn);
+        if (s === 0) { INST.brass(ctone(ch, 0, mid), t, P * 3, 0.05 * dyn); INST.brass(ctone(ch, 2, mid), t, P * 3, 0.04 * dyn); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.42 * dyn); }
+        if (s === steps / 2) INST.timp(ctone(ch, 0, lo), t, 0.5, 0.3 * dyn);
+        break;
       }
-      if (D.length > 1) {
-        const dn = D[step % D.length];
-        if (dn === 'k') tone('sine', 120, nextTime, 0.12, 0.35, musicGain, 45);
-        else if (dn === 's') noise(nextTime, 0.09, 0.18, musicGain, 1500);
-        else if (dn === 'h') noise(nextTime, 0.03, 0.06, musicGain, 6000);
+      case 'march': {
+        if (s % 4 === 0) INST.bass(ctone(ch, (s / 4) % 2 ? 2 : 0, lo), t, P * 2.5, 0.17 * dyn);
+        if (s % 8 === 4) ch.iv.slice(0, 3).forEach(x => INST.brass(mid + 12 + ch.r + x, t, P * 1.6, 0.03 * dyn));
+        if (s === 0) { ch.iv.slice(0, 3).forEach(x => INST.horn(mid + ch.r + x, t, barDur * 0.95, 0.03 * dyn)); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.4 * dyn); }
+        break;
       }
-      nextTime += stepDur; step++;
+      case 'waltz': {
+        if (s === 0) { INST.bass(ctone(ch, 0, lo), t, P * 3.5, 0.18 * dyn); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.3 * dyn); }
+        if (s === 4 || s === 8) ch.iv.slice(0, 3).forEach(x => INST.stacc(mid + 12 + ch.r + x, t, P, 0.04 * dyn));
+        if (s % 2 === 0) INST.harp(ctone(ch, [0, 1, 2, 3, 2, 1][(s / 2) % 6] + 3, mid), t, P, 0.07 * dyn);
+        if (s === 0) ch.iv.slice(0, 3).forEach(x => INST.strings(mid + 12 + ch.r + x, t, barDur * 0.97, 0.016 * dyn));
+        break;
+      }
+      case 'stacc': {
+        if (s % 2 === 0) { INST.stacc(ctone(ch, [0, 2, 1, 2][(s / 2) % 4] + 3, mid), t, P, 0.055 * dyn); INST.bass(ctone(ch, 0, lo) + ((s / 2) % 2 ? 12 : 0), t, P * 1.2, 0.13 * dyn); }
+        if (s === 0) INST.timp(ctone(ch, 0, lo), t, 0.5, 0.35 * dyn);
+        break;
+      }
+      case 'arp': {
+        const up = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 5];
+        INST.harp(ctone(ch, up[s % 16] + 3, mid), t, P, 0.075 * dyn);
+        if (s === 0) { ch.iv.slice(0, 3).forEach(x => INST.strings(mid + ch.r + x + 12, t, barDur * 0.97, 0.022 * dyn)); INST.bass(ctone(ch, 0, lo), t, barDur * 0.8, 0.12 * dyn); }
+        break;
+      }
+      case 'box': {   // caja de música
+        const up = [0, 2, 1, 2, 3, 2, 1, 2];
+        if (s % 2 === 0) INST.bell(ctone(ch, up[(s / 2) % 8] + 6, mid), t, P, 0.045 * dyn);
+        if (s === 0) { ch.iv.slice(0, 3).forEach(x => INST.strings(mid + ch.r + x + 12, t, barDur * 0.97, 0.018 * dyn)); INST.bass(ctone(ch, 0, lo), t, barDur * 0.8, 0.09 * dyn); }
+        break;
+      }
+      case 'pad': {
+        if (s === 0) {
+          ch.iv.slice(0, 3).forEach(x => { INST.strings(mid + ch.r + x + 12, t, barDur * 0.98, 0.026 * dyn); INST.choir(mid + ch.r + x, t, barDur * 0.98, 0.05 * dyn); });
+          INST.bass(ctone(ch, 0, lo), t, barDur * 0.9, 0.12 * dyn); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.35 * dyn);
+        }
+        if (s >= steps - 4 && bar % 2 === 1) INST.timp(ctone(ch, 0, lo), t, 0.2, 0.12 * dyn * (s - steps + 5));
+        break;
+      }
+      case 'tick': {
+        const up = [0, 1, 2, 3, 2, 1, 2, 3];
+        INST.stacc(ctone(ch, up[s % 8] + 3, mid), t, P, 0.045 * dyn);
+        if (s % 4 === 0) INST.bass(ctone(ch, 0, lo) + (s % 8 ? 7 : 0), t, P * 2, 0.15 * dyn);
+        if (s === 0) { ch.iv.slice(0, 3).forEach(x => INST.horn(mid + 12 + ch.r + x, t, barDur * 0.95, 0.022 * dyn)); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.35 * dyn); }
+        break;
+      }
     }
   }
+
+  // ---------------- canciones ----------------
+  // melodía: una ficha por corchea; '-' sostiene, '.' silencio. Acordes: uno por compás.
+  // in: instrumentos de la melodía [[nombre, octava, volumen], ...]
+  const B_ = 'brass', S_ = 'strings', L_ = 'lead', C_ = 'choir', H_ = 'horn', BE = 'bell', ST = 'stacc';
+  const SONGS = {
+    combate: { bpm: 168, beats: 4, loop: 1, order: [0, 1, 2, 3, 1],
+      sec: [
+        { c: 'Dm Dm', m: '. . . . . . . . . . . . A4 - C#5 -', in: [[B_, 0, 0.06]], acc: 'drive', dr: 'battle' },
+        { c: 'Dm Bb C Dm Dm Bb Gm A', acc: 'drive', dr: 'battle', in: [[S_, 0, 0.05], [L_, 0, 0.045]],
+          m: 'D5 - - A4 D5 E5 F5 - G5 - F5 - E5 - D5 - E5 - - C5 E5 F5 G5 - A5 - - - - - . . D5 - - A4 D5 E5 F5 - G5 - A5 - A#5 - G5 - A#5 - A5 - G5 - F5 - E5 - - - C#5 - E5 -' },
+        { c: 'Dm Bb C Dm Dm Bb Gm A', acc: 'gallop', dr: 'gallop', in: [[B_, 0, 0.055], [S_, 12, 0.03]],
+          m: 'D5 - - A4 D5 E5 F5 - G5 - F5 - E5 - D5 - E5 - - C5 E5 F5 G5 - A5 - - - - - . . D5 - - A4 D5 E5 F5 - G5 - A5 - A#5 - G5 - A#5 - A5 - G5 - F5 - E5 - - - C#5 - E5 -' },
+        { c: 'F C Dm Bb F C Bb A', acc: 'drive', dr: 'drive', in: [[H_, 0, 0.06], [S_, 0, 0.04]],
+          m: 'F5 - G5 A5 C6 - A5 - G5 - E5 - C5 - E5 - F5 - E5 D5 A5 - F5 - D6 - C6 - A#5 - A5 - F5 - G5 A5 C6 - D6 - E6 - D6 C6 G5 - C6 - A#5 - A5 G5 F5 - D5 - C#5 - E5 - A5 - - -' },
+      ] },
+    jefe: { bpm: 150, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Em C Am B Em C D B', acc: 'gallop', dr: 'gallop', in: [[B_, 0, 0.06], [S_, 12, 0.025]],
+          m: 'E5 - - E5 F5 - E5 - G5 - - F#5 E5 - D#5 - E5 - - B4 E5 - G5 - F#5 - - - D#5 - B4 - E5 - - E5 F5 - E5 - G5 - A5 - B5 - C6 - B5 - A5 - G5 - A5 - F#5 - - - - - . .' },
+        { c: 'Am Em C B Am Em F B', acc: 'drive', dr: 'battle', in: [[S_, 0, 0.05], [L_, 0, 0.04]],
+          m: 'C6 - B5 - A5 - - E5 G5 - F#5 - E5 - - - E6 - D6 - C6 - G5 - B5 - - - F#5 - - - C6 - B5 - A5 - E5 - G5 - A5 - B5 - - - C6 - - - F5 - A5 - B5 - - - D#5 - F#5 -' },
+      ] },
+    // ---- jefes ----
+    b_coco: { bpm: 132, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
+      sec: [
+        { c: 'Cm Ab Cm G', acc: 'box', dr: 'none', in: [[BE, 12, 0.05]], m: 'C5 - D#5 - G5 - F#5 - G5 - - - D#5 - C5 - C5 - D#5 - G5 - A#5 - B4 - - - G4 - - -' },
+        { c: 'Cm Ab Cm G Cm Ab Fm G', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.06], [S_, 12, 0.025]],
+          m: 'C5 - - D#5 G5 - F#5 - G5 - - - D#5 - C5 - C5 - - D#5 G5 - A#5 - B4 - - - G4 - - - C5 - D#5 - F5 - G5 - G#5 - - - G5 - F5 - F5 - G#5 - C6 - B5 - B5 - - - G5 - D5 -' },
+        { c: 'Ab Bb Cm Cm Ab Bb G G', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [L_, 0, 0.035]],
+          m: 'G#5 - G5 - F5 - D#5 - F5 - D#5 - D5 - A#4 - C5 - D#5 - G5 - C6 - B5 - C6 - - - . . G#5 - G5 - F5 - G#5 - A#5 - G#5 - G5 - F5 - D5 - - - G5 - - - B4 - D5 - F5 - G5 -' },
+      ] },
+    b_dama: { bpm: 176, beats: 3, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Am Dm E Am F Dm E E', acc: 'waltz', dr: 'wwaltz', in: [[S_, 0, 0.055], [L_, 0, 0.03]],
+          m: 'A5 - - - C6 B5 A5 - F5 - D5 - G#5 - - - B5 A5 A5 - E5 - - - F5 - - - A5 G5 F5 - D5 - A5 - G#5 - B5 - D6 - E6 - - - - -' },
+        { c: 'Dm Am E Am Dm Am B E', acc: 'waltz', dr: 'wwaltz', in: [[B_, 0, 0.055], [S_, -12, 0.03]],
+          m: 'D6 - - - C6 B5 C6 - - - B5 A5 B5 - G#5 - E5 - A5 - - - - - F6 - - - E6 D6 C6 - - - B5 A5 D#6 - - - C6 B5 B5 - G#5 - E5 -' },
+      ] },
+    b_sastre: { bpm: 176, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Gm D Gm D Eb Bb Cm D', acc: 'stacc', dr: 'drive', in: [[ST, 0, 0.09], [L_, 0, 0.035]],
+          m: 'G5 . A#5 . D6 . A#5 . A5 . F#5 . D5 . F#5 . G5 . A#5 . D6 . G6 . F#6 - - - D6 - - - D#6 . D6 . C6 . A#5 . D6 . C6 . A#5 . F5 . D#5 - G5 - C6 - D#6 - D6 - - - F#5 - A5 -' },
+        { c: 'Cm Gm D Gm Cm Bb Eb D', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [B_, -12, 0.04]],
+          m: 'C6 - - - A#5 - G5 - A#5 - - - G5 - D5 - F#5 - - - A5 - D6 - D6 - - - A#5 - - - C6 - - - D#6 - G6 - F6 - - - D6 - A#5 - D#6 - - - C6 - G5 - F#5 - - - A5 - - -' },
+      ] },
+    b_herrero: { bpm: 120, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Em Em C D Em Em C B', acc: 'drive', dr: 'heavy', in: [[B_, 0, 0.065], [H_, -12, 0.04]],
+          m: 'E4 - - - G4 - F#4 E4 B4 - - - - - . . C5 - B4 A4 G4 - A4 - F#4 - - - D4 - - - E4 - - - G4 - B4 - E5 - - - D5 - B4 - C5 - - - E5 - G5 - F#5 - - - D#5 - - -' },
+        { c: 'Am Em Am B C D Em Em', acc: 'drive', dr: 'heavy', in: [[S_, 0, 0.05], [C_, -12, 0.05]],
+          m: 'A5 - - - G5 - E5 - G5 - - - B5 - - - C6 - - - B5 - A5 - F#5 - - - D#5 - B4 - E5 - - - G5 - C6 - D6 - - - F#5 - A5 - B5 - - - - - G5 - E5 - - - - - . .' },
+      ] },
+    b_lloradora: { bpm: 110, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Dm Gm A Dm Bb Gm A A', acc: 'arp', dr: 'light', in: [[S_, 0, 0.055], [L_, 0, 0.03]],
+          m: 'A5 - - - G5 F5 E5 F5 D5 - - - A#4 - D5 - E5 - - - C#5 - A4 - D5 - - - - - F5 - F5 - G5 - A5 - D6 - D6 - C6 - A#5 - G5 - A5 - - - G5 - E5 - C#5 - - - E5 - A5 -' },
+        { c: 'Bb F C Dm Bb F Gm A', acc: 'drive', dr: 'drive', in: [[C_, 0, 0.06], [B_, 0, 0.045]],
+          m: 'D6 - - - C6 - A#5 - C6 - - - A5 - F5 - E5 - G5 - C6 - E6 - D6 - - - - - A5 - F6 - - - D6 - A#5 - C6 - - - A5 - F5 - G5 - A#5 - D6 - G6 - E6 - - - C#6 - A5 -' },
+      ] },
+    b_relojero: { bpm: 144, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Bm G A F# Bm G Em F#', acc: 'tick', dr: 'tick', in: [[L_, 0, 0.045], [S_, 0, 0.035]],
+          m: 'B5 - F#5 - D5 - F#5 - G5 - - - B5 - D6 - C#6 - - - A5 - E5 - F#5 - - - A#5 - C#6 - B5 - F#5 - D5 - F#5 - G5 - D6 - B5 - G5 - E5 - G5 - B5 - E6 - C#6 - - - A#5 - F#5 -' },
+        { c: 'G A Bm Bm G A F# F#', acc: 'drive', dr: 'tick', in: [[B_, 0, 0.055], [S_, 12, 0.025]],
+          m: 'D6 - - - B5 - G5 - E6 - - - C#6 - A5 - F#6 - - - D6 - B5 - F#5 - B5 - D6 - F#6 - G6 - - - D6 - B5 - A5 - C#6 - E6 - A6 - F#6 - - - C#6 - A#5 - F#5 - - - - - . .' },
+      ] },
+    b_jardinera: { bpm: 126, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Fm Db Eb C Fm Db Bbm C', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.055], [H_, -12, 0.035]],
+          m: 'F5 - - - G#5 - C6 - C#6 - - - C6 - G#5 - G5 - - - A#5 - D#6 - E6 - - - C6 - G5 - F5 - G5 - G#5 - C6 - C#6 - F6 - D#6 - C#6 - C#6 - C6 - A#5 - G#5 - G5 - - - E5 - C5 -' },
+        { c: 'Db Eb Fm Fm Bbm C Db C', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.055], [C_, -12, 0.045]],
+          m: 'G#5 - - - F5 - C#5 - A#5 - - - G5 - D#5 - C6 - - - G#5 - F5 - C6 - D#6 - F6 - - - F6 - - - C#6 - A#5 - G6 - - - E6 - C6 - G#6 - - - F6 - C#6 - G6 - - - E6 - - -' },
+      ] },
+    b_cartero: { bpm: 120, beats: 4, loop: 0, order: [0, 1, 0, 1],
+      sec: [
+        { c: 'Am Am Dm E Am F E Am', acc: 'march', dr: 'march', in: [[B_, 0, 0.06], [H_, -12, 0.035]],
+          m: 'A4 - - A4 C5 - E5 - A5 - - - G5 - E5 - F5 - - D5 F5 - A5 - G#5 - - - E5 - - - A5 - - A5 C6 - A5 - F5 - - - A5 - C6 - B5 - - G#5 E5 - B5 - A5 - - - - - . .' },
+        { c: 'F C Dm E F G Am E', acc: 'march', dr: 'march', in: [[S_, 0, 0.05], [L_, 0, 0.03]],
+          m: 'A5 - - - C6 - F6 - E6 - - - C6 - G5 - F5 - - - A5 - D6 - B5 - - - G#5 - E5 - C6 - - - A5 - F5 - D6 - - - B5 - G5 - E6 - - - C6 - A5 - G#5 - - - B5 - E6 -' },
+      ] },
+    b_baul: { bpm: 136, beats: 4, loop: 1, order: [0, 1, 2, 1],
+      sec: [
+        { c: 'Am Em Dm E Am C Dm E', acc: 'box', dr: 'none', in: [[BE, 12, 0.05]],
+          m: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - A4 - - -' },
+        { c: 'Am Em Dm E Am C Dm E', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.06], [S_, 12, 0.03]],
+          m: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - E5 - - -' },
+        { c: 'F G Em Am F G E E', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [C_, 0, 0.045]],
+          m: 'A5 - - - C6 - F6 - G6 - - - D6 - B5 - E6 - - - B5 - G5 - A5 - - - E5 - C5 - F5 - A5 - C6 - F6 - D6 - B5 - G5 - D6 - G#5 - - - B5 - - - E6 - - - - - . .' },
+      ] },
+    b_velada: { bpm: 100, beats: 4, loop: 1, order: [0, 1, 2, 2],
+      sec: [
+        { c: 'Bbm Gb Db Ab', acc: 'pad', dr: 'none', in: [[C_, 0, 0.07]], m: 'F5 - - - - - C#5 - D#5 - - - C#5 - A#4 - C#5 - - - F5 - G#5 - G#5 - - - D#5 - - -' },
+        { c: 'Bbm Gb Db Ab Bbm Gb Eb F', acc: 'pad', dr: 'light', in: [[C_, 0, 0.065], [S_, 12, 0.03]],
+          m: 'F5 - - - - - C#5 - D#5 - - - C#5 - A#4 - C#5 - - - F5 - G#5 - G#5 - - - D#5 - - - F5 - - - A#5 - C#6 - C#6 - - - A#5 - F#5 - G5 - - - A#5 - D#6 - C6 - - - - - - -' },
+        { c: 'Bbm Gb Db Ab Bbm Gb Eb F', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.06], [C_, -12, 0.05]],
+          m: 'A#5 - - A#5 C#6 - F6 - F#6 - - - F6 - C#6 - F6 - - - D#6 - C#6 - C6 - - - G#5 - - - A#5 - - A#5 C#6 - F6 - F#6 - - - A#6 - F#6 - G6 - - - D#6 - A#5 - A5 - - - C6 - F6 -' },
+      ] },
+    final: { bpm: 152, beats: 4, loop: 1, order: [0, 1, 1, 2, 3, 1, 3],
+      sec: [
+        { c: 'Dm Bb Gm A', acc: 'pad', dr: 'none', in: [[C_, 0, 0.07], [H_, -12, 0.04]], m: 'D5 - - - - - - - D5 - - - F5 - - - G5 - - - A#5 - - - A5 - - - - - - -' },
+        { c: 'Dm Am Gm A Dm F Gm A', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.065], [S_, 12, 0.03], [C_, -12, 0.03]],
+          m: 'A5 - F5 G5 A5 - D5 - E5 F5 G5 - A5 - - - A#5 A5 G5 - F5 - D5 - E5 D5 C#5 - D5 - - - A5 - F5 G5 A5 - D5 - C5 D5 E5 - F5 - - - G5 F5 E5 - D5 - A4 - C#5 D5 E5 - A5 - - -' },
+        { c: 'Bb C Am Dm Bb C A A', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.055], [L_, 0, 0.035]],
+          m: 'D6 - C6 - A#5 - F5 - E6 - D6 - C6 - G5 - C6 - - - E6 - A6 - F6 - - - D6 - - - D6 - F6 - A#6 - F6 - G6 - E6 - C6 - E6 - C#6 - - - E6 - - - A5 - C#6 - E6 - G6 -' },
+        { c: 'Dm Bb C A Dm Bb Gm A', acc: 'drive', dr: 'battle', dyn: 1.15, in: [[C_, 0, 0.07], [B_, 0, 0.06], [S_, 12, 0.03]],
+          m: 'A5 - - - D6 - - - F6 - - - D6 - - - E6 - - - G6 - - - C#6 - - - A5 - - - A5 - - - D6 - F6 - A6 - - - F6 - D6 - A#6 - - - G6 - D6 - E6 - - - C#6 - - -' },
+      ] },
+    // ---- exploración y título ----
+    titulo: { bpm: 84, beats: 4, loop: 0, order: [0, 1],
+      sec: [
+        { c: 'Am Em Dm E Am C Dm E', acc: 'box', dr: 'none', in: [[BE, 12, 0.055]],
+          m: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - A4 - - -' },
+        { c: 'Am Em Dm E Am C Dm E', acc: 'arp', dr: 'none', in: [[S_, 0, 0.045], [BE, 12, 0.03]],
+          m: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - A4 - - -' },
+      ] },
+    mapa: { bpm: 100, beats: 4, loop: 0, order: [0, 1],
+      sec: [
+        { c: 'Am Am G G F E E Am', acc: 'arp', dr: 'light', in: [[L_, 0, 0.04]],
+          m: 'A4 . C5 . E5 - D5 . C5 . B4 . A4 - - . G4 . B4 . D5 - C5 . B4 . A4 . G4 - - . F4 . A4 . C5 - B4 . A4 . G#4 . A4 - B4 . C5 - B4 - A4 - G#4 - A4 - - - . . . .' },
+        { c: 'F G Em Am F G E E', acc: 'arp', dr: 'light', in: [[S_, 0, 0.04], [H_, -12, 0.025]],
+          m: 'C5 - - - A4 - C5 - D5 - - - B4 - G4 - E5 - - - B4 - G4 - A4 - - - E4 - - - F4 - A4 - C5 - F5 - D5 - B4 - G4 - D5 - G#4 - - - B4 - - - E5 - - - - - . .' },
+      ] },
+  };
+  // pisos: misma alma, tonalidad y pulso propios
+  const FLOOR_MAP = [['mapa', 0, 100], ['mapa', 2, 104], ['mapa', -2, 96], ['mapa', -5, 108], ['titulo', -3, 76], ['titulo', 1, 70], ['mapa', -7, 84], ['mapa', -4, 90], ['titulo', -6, 66], ['titulo', 5, 62]];
+  FLOOR_MAP.forEach(([b, tr, bpm], i) => { SONGS['piso' + (i + 1)] = Object.assign({}, SONGS[b], { tr, bpm }); });
+  for (const k in SONGS) SONGS[k].sec.forEach(sc => { if (!sc._m) { sc._c = sc.c.split(' ').map(chord); sc._m = sc.m.split(' '); } });
+
+  // ---------------- secuenciador ----------------
+  function schedule(horizon) {
+    if (!ctx || !current || !pos) return;
+    const S = SONGS[current]; const st = 60 / S.bpm / 4; const tr = S.tr || 0;
+    const until = horizon != null ? horizon : ctx.currentTime + 0.2;
+    while (pos.t < until) {
+      const sec = S.sec[S.order[pos.o]]; const steps = S.beats * 4; const bars = sec._c.length;
+      const ch0 = sec._c[pos.bar % bars]; const ch = { r: (ch0.r + tr + 120) % 12, iv: ch0.iv };
+      const t = pos.t;
+      accomp(S, ch, pos.s, t, st, pos.bar, sec);
+      // batería
+      const D = DR[sec.dr || 'none'];
+      if (D.length) { const tok = D[pos.s % D.length]; if (tok !== '.') for (const c of tok) if (DRUM[c]) DRUM[c](t, 1); }
+      if (pos.s === 0 && pos.bar === 0 && ['drive', 'gallop', 'march'].includes(sec.acc)) DRUM.c(t, 1);
+      // melodía (corcheas)
+      if (pos.s % 2 === 0) {
+        const M = sec._m, perBar = S.beats * 2, idx = (pos.bar * perBar + pos.s / 2) % M.length, n = M[idx];
+        if (n && n !== '-' && n !== '.') {
+          let hold = 1; while (M[(idx + hold) % M.length] === '-' && hold < 16) hold++;
+          const m0 = midi(n) + tr; const dur = st * 2 * hold * 0.95;
+          sec.in.forEach(([ins, oct, vol]) => INST[ins](m0 + oct, t, dur, vol));
+        }
+      }
+      pos.t += st; pos.s++;
+      if (pos.s >= steps) { pos.s = 0; pos.bar++;
+        const melBars = Math.max(bars, Math.ceil(sec._m.length / (S.beats * 2)));
+        if (pos.bar >= melBars) { pos.bar = 0; pos.o++; if (pos.o >= S.order.length) pos.o = S.loop || 0; } }
+    }
+  }
+  function fadeOut(b) { if (!b) return; const t = ctx.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + 0.6); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 2500); }
 
   return {
     init,
+    has: name => !!SONGS[name],
     play(name) {
-      init(); if (!ctx || current === name) return;
+      init(); if (!ctx || current === name || !SONGS[name]) return;
       if (ctx.state === 'suspended') ctx.resume();
-      current = name; step = 0; nextTime = ctx.currentTime + 0.08;
-      if (!timer) timer = setInterval(schedule, 50);
+      fadeOut(bus);
+      bus = ctx.createGain(); bus.gain.value = 0.0001; bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.35); bus.connect(musicGain);
+      current = name; pos = { o: 0, bar: 0, s: 0, t: ctx.currentTime + 0.1 };
+      if (!timer) timer = setInterval(() => schedule(), 40);
     },
-    stop() { current = null; },
+    // pruebas: renderiza una canción sin altavoces y devuelve el AudioBuffer
+    async _render(name, secs) {
+      const keep = [ctx, master, comp, musicGain, sfxGain, verb, verbIn, bus, current, pos, timer];
+      clearInterval(timer); timer = null;
+      ctx = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100);
+      master = ctx.createGain(); master.gain.value = 0.6; comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+      comp.connect(master); master.connect(ctx.destination);
+      musicGain = ctx.createGain(); musicGain.gain.value = 0.9; musicGain.connect(comp);
+      verb = makeVerb(); verbIn = ctx.createGain(); verbIn.gain.value = 0.32; verbIn.connect(verb); verb.connect(comp);
+      bus = ctx.createGain(); bus.connect(musicGain); current = name; pos = { o: 0, bar: 0, s: 0, t: 0.05 };
+      schedule(secs - 1.5);
+      const buf = await ctx.startRendering();
+      [ctx, master, comp, musicGain, sfxGain, verb, verbIn, bus, current, pos, timer] = keep;
+      return buf;
+    },
+    stop() { if (ctx) fadeOut(bus); bus = null; current = null; },
     get muted() { return muted; },
     toggle() {
       init(); muted = !muted;
       try { localStorage.setItem('torre_mute', muted ? '1' : '0'); } catch (e) {}
-      if (master) master.gain.value = muted ? 0 : 0.5;
+      if (master) master.gain.value = muted ? 0 : 0.6;
       return muted;
     },
     sfx(kind) {
       init(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
       const t = ctx.currentTime, d = sfxGain;
+      const tone = (type, f, tt, dur, vol, slide) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, tt);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), tt + dur);
+        g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(vol, tt + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+        o.connect(g); g.connect(d); o.start(tt); o.stop(tt + dur + 0.02); };
+      const noise = (tt, dur, vol, hp) => { const s = noiseSrc(tt, tt + dur + 0.05), g = ctx.createGain(), f = filt('highpass', hp || 800);
+        g.gain.setValueAtTime(vol, tt); g.gain.exponentialRampToValueAtTime(0.0001, tt + dur); s.connect(f); f.connect(g); g.connect(d); };
+      const withBus = fn => { const keep = bus; bus = d; try { fn(); } finally { bus = keep; } };
       switch (kind) {
-        case 'type': tone('triangle', 1300, t, 0.025, 0.035, d); break;
-        case 'menu': tone('square', 880, t, 0.05, 0.12, d); break;
-        case 'ok': tone('square', 660, t, 0.06, 0.12, d); tone('square', 990, t + 0.06, 0.08, 0.12, d); break;
-        case 'cancel': tone('square', 440, t, 0.06, 0.12, d); tone('square', 330, t + 0.06, 0.08, 0.12, d); break;
-        case 'hit': noise(t, 0.12, 0.5, d, 400); tone('square', 160, t, 0.1, 0.2, d, 60); break;
-        case 'slash': noise(t, 0.16, 0.4, d, 2500); break;
-        case 'crit': noise(t, 0.2, 0.6, d, 300); tone('sawtooth', 300, t, 0.2, 0.2, d, 50); break;
-        case 'miss': tone('sine', 900, t, 0.12, 0.1, d, 1400); break;
-        case 'magic': [0, 4, 7, 12].forEach((s, i) => tone('triangle', 523 * Math.pow(2, s / 12), t + i * 0.04, 0.2, 0.15, d)); break;
-        case 'fire': noise(t, 0.35, 0.35, d, 600); tone('sawtooth', 220, t, 0.3, 0.12, d, 80); break;
-        case 'ice': [12, 19, 24].forEach((s, i) => tone('sine', 523 * Math.pow(2, s / 12), t + i * 0.05, 0.25, 0.12, d)); break;
-        case 'thunder': noise(t, 0.45, 0.6, d, 200); break;
-        case 'water': [0, 3, 7, 10, 14].forEach((s, i) => tone('sine', 392 * Math.pow(2, s / 12), t + i * 0.03, 0.15, 0.1, d)); break;
-        case 'heal': [0, 4, 7, 12, 16].forEach((s, i) => tone('sine', 660 * Math.pow(2, s / 12), t + i * 0.06, 0.3, 0.12, d)); break;
-        case 'buff': [0, 7, 12].forEach((s, i) => tone('square', 440 * Math.pow(2, s / 12), t + i * 0.07, 0.12, 0.1, d)); break;
-        case 'bad': [0, -3, -6].forEach((s, i) => tone('square', 330 * Math.pow(2, s / 12), t + i * 0.07, 0.12, 0.1, d)); break;
-        case 'bell': tone('sine', 880, t, 0.9, 0.25, d); tone('sine', 1320, t, 0.6, 0.1, d); break;
-        case 'drum': tone('sine', 140, t, 0.15, 0.5, d, 50); tone('sine', 140, t + 0.12, 0.15, 0.5, d, 50); break;
-        case 'ko': tone('square', 300, t, 0.5, 0.15, d, 60); break;
-        case 'enemyDie': noise(t, 0.4, 0.3, d, 1200); [12, 7, 0, -5].forEach((s, i) => tone('square', 440 * Math.pow(2, s / 12), t + i * 0.06, 0.1, 0.1, d)); break;
-        case 'coin': tone('square', 988, t, 0.06, 0.12, d); tone('square', 1319, t + 0.06, 0.15, 0.12, d); break;
-        case 'levelup': [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => tone('square', 523 * Math.pow(2, s / 12), t + i * 0.07, 0.1, 0.12, d)); break;
-        case 'victory': [0, 0, 0, 0, -4, -2, 0, -2, 0].forEach((s, i) => tone('square', 784 * Math.pow(2, s / 12), t + [0, .12, .24, .36, .6, .84, 1.08, 1.26, 1.38][i], i === 8 ? 0.6 : 0.1, 0.13, d)); break;
-        case 'defeat': [0, -1, -3, -5, -8].forEach((s, i) => tone('triangle', 440 * Math.pow(2, s / 12), t + i * 0.25, 0.4, 0.2, d)); break;
-        case 'swap': tone('square', 500, t, 0.05, 0.1, d, 900); break;
+        case 'type': tone('triangle', 1300, t, 0.025, 0.035); break;
+        case 'menu': tone('square', 880, t, 0.05, 0.1); break;
+        case 'ok': tone('square', 660, t, 0.06, 0.1); tone('square', 990, t + 0.06, 0.08, 0.1); break;
+        case 'cancel': tone('square', 440, t, 0.06, 0.1); tone('square', 330, t + 0.06, 0.08, 0.1); break;
+        case 'hit': noise(t, 0.12, 0.5, 400); tone('square', 160, t, 0.1, 0.2, 60); break;
+        case 'slash': noise(t, 0.16, 0.4, 2500); break;
+        case 'crit': noise(t, 0.2, 0.6, 300); tone('sawtooth', 300, t, 0.2, 0.2, 50); break;
+        case 'miss': tone('sine', 900, t, 0.12, 0.1, 1400); break;
+        case 'magic': [0, 4, 7, 12].forEach((s, i) => tone('triangle', 523 * Math.pow(2, s / 12), t + i * 0.04, 0.2, 0.15)); break;
+        case 'fire': noise(t, 0.35, 0.35, 600); tone('sawtooth', 220, t, 0.3, 0.12, 80); break;
+        case 'ice': [12, 19, 24].forEach((s, i) => tone('sine', 523 * Math.pow(2, s / 12), t + i * 0.05, 0.25, 0.12)); break;
+        case 'thunder': noise(t, 0.45, 0.6, 200); break;
+        case 'water': [0, 3, 7, 10, 14].forEach((s, i) => tone('sine', 392 * Math.pow(2, s / 12), t + i * 0.03, 0.15, 0.1)); break;
+        case 'heal': [0, 4, 7, 12, 16].forEach((s, i) => tone('sine', 660 * Math.pow(2, s / 12), t + i * 0.06, 0.3, 0.12)); break;
+        case 'buff': [0, 7, 12].forEach((s, i) => tone('square', 440 * Math.pow(2, s / 12), t + i * 0.07, 0.12, 0.1)); break;
+        case 'bad': [0, -3, -6].forEach((s, i) => tone('square', 330 * Math.pow(2, s / 12), t + i * 0.07, 0.12, 0.1)); break;
+        case 'bell': tone('sine', 880, t, 0.9, 0.25); tone('sine', 1320, t, 0.6, 0.1); break;
+        case 'drum': tone('sine', 140, t, 0.15, 0.5, 50); tone('sine', 140, t + 0.12, 0.15, 0.5, 50); break;
+        case 'ko': tone('square', 300, t, 0.5, 0.15, 60); break;
+        case 'enemyDie': noise(t, 0.4, 0.3, 1200); [12, 7, 0, -5].forEach((s, i) => tone('square', 440 * Math.pow(2, s / 12), t + i * 0.06, 0.1, 0.1)); break;
+        case 'coin': tone('square', 988, t, 0.06, 0.1); tone('square', 1319, t + 0.06, 0.15, 0.1); break;
+        case 'levelup': withBus(() => [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => INST.brass(72 + s, t + i * 0.08, 0.12, 0.08))); break;
+        case 'victory': if (bus) fadeOut(bus); bus = null; current = null;
+          withBus(() => {
+            const seq = [[0, 0, .11], [0, .13, .11], [0, .26, .11], [0, .39, .5], [-4, .9, .4], [-2, 1.35, .4], [0, 1.8, .25], [-2, 2.1, .14], [0, 2.26, 1.4]];
+            seq.forEach(([s, tt, du]) => { INST.brass(72 + s, t + tt, du, 0.11); INST.strings(60 + s, t + tt, du, 0.04); });
+            [[48, 0, .8], [44, .9, .45], [46, 1.35, .45], [48, 1.8, 1.8]].forEach(([m, tt, du]) => { INST.timp(m, t + tt, du, 0.5); [0, 4, 7].forEach(x => INST.horn(m + 12 + x, t + tt, du, 0.04)); });
+            DRUM.c(t + 2.26, 1);
+          }); break;
+        case 'defeat': if (bus) fadeOut(bus); bus = null; current = null;
+          withBus(() => [0, -1, -3, -5, -8].forEach((s, i) => { INST.strings(69 + s, t + i * 0.45, 0.6, 0.06); INST.choir(57 + s, t + i * 0.45, 0.6, 0.05); })); break;
+        case 'swap': tone('square', 500, t, 0.05, 0.1, 900); break;
       }
     },
   };
@@ -1491,7 +1811,8 @@ function startBattle(enc, onEnd) {
   RUN.nextFuria = false;
   if (RUN.nextStatus) { allies.forEach(a => addStatus(a, RUN.nextStatus, 10)); RUN.nextStatus = null; }
   UI.showBattle();
-  Audio8.play(enc.kind === 'final' ? 'final' : (enc.kind === 'boss' || enc.kind === 'mini') ? 'jefe' : 'combate');
+  const bossSong = enc.kind === 'boss' ? 'b_' + FLOORS[floor].boss[0] : null;
+  Audio8.play(enc.kind === 'final' ? 'final' : (bossSong && Audio8.has(bossSong)) ? bossSong : (enc.kind === 'boss' || enc.kind === 'mini' || enc.kind === 'elite') ? 'jefe' : 'combate');
   if (enc.kind === 'mini') say(`¡${enemies[0].name}!`, 2);
   if (enc.kind === 'boss' || enc.kind === 'final') say(enemies[0].E.emotion === 'Todas' ? '¡El Nudo!' : `${enemies[0].name} · ${enemies[0].E.emotion}`, 2.2);
   requestAnimationFrame(loop);
@@ -2632,9 +2953,10 @@ const UI = {
         h('div', { class: 'patb' }, h('i'), h('span', {}, 'LISTO'))));
     });
   },
-  face(el, id) {
+  face(el, id, box, s) {
     if (el.dataset.f === id) return; el.dataset.f = id;
-    const c0 = HEAD[id] || [26, 11], c = [c0[0] * 1.3, c0[1] * 1.3], s = 1.8, box = 34;
+    box = box || 34; s = s || 1.8;
+    const c0 = HEAD[id] || [26, 11], c = [c0[0] * 1.3, c0[1] * 1.3];
     el.style.backgroundImage = `url(${SPRITES['h_' + id]})`;
     const im = IMG['h_' + id];
     el.style.backgroundSize = `${im.width * s}px ${im.height * s}px`;
@@ -2800,8 +3122,8 @@ const UI = {
     const cards = h('div', { class: 'cards' });
     opts.forEach(id => { const u = bestUseFor(id);
       cards.append(h('div', { class: 'card', onclick: () => { Audio8.sfx('coin'); RUN.gear.push(id); saveRun(); done(); } },
-        h('div', { class: 'gicon' }, slotIcon(EQUIP[id].slot)), h('div', { class: 'c-name' }, EQUIP[id].name), h('div', { class: 'c-desc' }, gearDesc(id)),
-        u && u.gain > 0.5 ? h('div', { class: 'c-for' }, `Mejora para ${HEROES[u.hero].name}: ${u.diff.map(([n, d]) => `${d > 0 ? '+' : ''}${d} ${n}`).join(' ')}`) : h('div', { class: 'c-for no' }, 'No mejora a nadie ahora'))); });
+        h('div', { class: 'gicon ic tier' + (EQUIP[id].tier || 0) }, slotIcon(EQUIP[id].slot)), h('div', { class: 'c-name' }, EQUIP[id].name), h('div', { class: 'tg' }, gearSub(id)),
+        h('div', { class: 'chips2' }, ...gearChips(id)), gearNote(id))); });
     el.append(win(title || 'Elige una pieza', h('p', {}, 'Se guarda en vuestra bolsa. Puedes equiparla desde Grupo (u Optimizar).'), cards, btn('Saltar', () => done(), 'ghost')));
   },
   nextFloor() {
@@ -2835,32 +3157,41 @@ const UI = {
   },
 
   // ---------------- casillas ----------------
-  shop(n) {
+  shop(n, tab) {
     if (!n.stock) {
       n.stock = { items: shuffle(Object.keys(ITEMS)).slice(0, 4), gear: smartGear(RUN.floor, 3),
         skills: rollAbilities(2), heal: 30 + RUN.floor * 15 };
       saveRun();
     }
-    const S = n.stock;
+    const S = n.stock; tab = tab || UI._shopTab || 'items'; UI._shopTab = tab;
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
     const skillPrice = 80 + RUN.floor * 25;
-    const rows = h('div', {});
-    const buy = (price, fn) => { if (RUN.gold < price) return; RUN.gold -= price; Audio8.sfx('coin'); fn(); saveRun(); UI.shop(n); };
-    rows.append(h('div', { class: 'sub' }, 'Objetos'));
-    S.items.forEach(id => rows.append(h('div', { class: 'shoprow' }, h('span', {}, ITEMS[id].name, h('small', {}, ' ' + ITEMS[id].desc)),
-      btn(`${ITEMS[id].price}`, () => buy(ITEMS[id].price, () => addItem(id)), 'small', RUN.gold < ITEMS[id].price))));
-    rows.append(h('div', { class: 'sub' }, 'Equipo'));
-    S.gear.forEach((id, i) => { if (!id) return; const u = bestUseFor(id); rows.append(h('div', { class: 'shoprow' }, h('span', {}, EQUIP[id].name, h('small', {}, ' ' + gearDesc(id)), u && u.gain > 0.5 ? h('small', { class: 'for' }, ` · mejora para ${HEROES[u.hero].name}`) : null),
-      btn(`${EQUIP[id].price}`, () => buy(EQUIP[id].price, () => { RUN.gear.push(id); S.gear[i] = null; }), 'small', RUN.gold < EQUIP[id].price))); });
-    rows.append(h('div', { class: 'sub' }, 'Habilidades'));
-    S.skills.forEach((o, i) => { if (!o) return; const K = SKILLS[o.skill]; rows.append(h('div', { class: 'shoprow' },
-      h('span', {}, `${K.name} (${o.hero === 'grupo' ? 'grupo' : HEROES[o.hero].name})`, h('small', {}, ' ' + K.desc)),
-      btn(`${skillPrice}`, () => buy(skillPrice, () => { learn(o); S.skills[i] = null; }), 'small', RUN.gold < skillPrice))); });
-    rows.append(h('div', { class: 'sub' }, 'Servicios'));
-    rows.append(h('div', { class: 'shoprow' }, h('span', {}, 'Curar al grupo', h('small', {}, ' PV y PM al máximo, levanta a los KO')),
-      btn(`${S.heal}`, () => buy(S.heal, () => healAll(1, true)), 'small', RUN.gold < S.heal)));
-    el.append(win(`Tienda · ◎ ${fmt(RUN.gold)}`, vimg('nd_tienda'), h('p', { class: 'story' }, 'Un buhonero con la cara tapada vende cosas que no deberían estar aquí.'), rows,
-      h('div', { class: 'row' }, btn('Grupo y equipo', () => UI.party(() => UI.shop(n))), btn('Salir', () => UI.map(), 'gold'))));
+    const buy = (price, fn) => { if (RUN.gold < price) return; RUN.gold -= price; Audio8.sfx('coin'); fn(); saveRun(); UI.shop(n, tab); };
+    const TABS = [['items', 'Objetos'], ['gear', 'Equipo'], ['skills', 'Habilidades'], ['serv', 'Curar']];
+    const tabs = h('div', { class: 'tabs' }, ...TABS.map(([k, l]) => h('button', { class: 'tab' + (k === tab ? ' on' : ''), onclick: () => { Audio8.sfx('menu'); UI.shop(n, k); } }, l)));
+    const list = h('div', { class: 'elist' });
+    if (tab === 'items') S.items.forEach(id => { const I = ITEMS[id], [g, c] = itemGlyph(I);
+      list.append(entry({ icon: g, icls: c, name: I.name, desc: I.desc, sub: RUN.items[id] ? `Llevas ${RUN.items[id]}` : null, price: I.price, cant: RUN.gold < I.price, onBuy: () => buy(I.price, () => addItem(id)) })); });
+    if (tab === 'gear') { S.gear.forEach((id, i) => { if (!id) return; const E = EQUIP[id];
+        list.append(entry({ icon: slotIcon(E.slot), icls: 'tier' + (E.tier || 0), name: E.name, sub: gearSub(id), chips: gearChips(id), note: gearNote(id),
+          price: E.price, cant: RUN.gold < E.price, onBuy: () => buy(E.price, () => { RUN.gear.push(id); S.gear[i] = null; }) })); });
+      if (!S.gear.some(Boolean)) list.append(h('p', { class: 'hint' }, 'Ya no queda equipo.'));
+      list.append(h('p', { class: 'hint' }, 'Lo que compres va a la bolsa: póntelo en «Grupo y equipo» o con Optimizar.')); }
+    if (tab === 'skills') { S.skills.forEach((o, i) => { if (!o) return; const K = SKILLS[o.skill];
+        list.append(entry({ iconEl: o.hero === 'grupo' ? h('div', { class: 'ic gold' }, '✦') : faceIcon(o.hero), name: K.name,
+          sub: `${o.hero === 'grupo' ? 'Todo el grupo' : HEROES[o.hero].name} · ${K.type === 'passive' ? 'Pasiva' : `Activa · ${K.mp} PM`}`, desc: K.desc,
+          price: skillPrice, cant: RUN.gold < skillPrice, onBuy: () => buy(skillPrice, () => { learn(o); S.skills[i] = null; }) })); });
+      if (!S.skills.some(Boolean)) list.append(h('p', { class: 'hint' }, 'Ya no quedan habilidades.')); }
+    if (tab === 'serv') {
+      const hurt = allRunHeroes().some(id => { const hh = RUN.heroes[id], st = heroStats(hh); return hh.ko || hh.hp < st.hp || hh.mp < st.mp; });
+      list.append(entry({ icon: '✚', icls: 'green', name: 'Curar al grupo', desc: 'PV y PM al máximo y los KO se levantan.', note: hurt ? null : h('div', { class: 'nt no' }, 'Ahora estáis todos sanos'),
+        price: S.heal, cant: RUN.gold < S.heal || !hurt, onBuy: () => buy(S.heal, () => healAll(1, true)) }));
+    }
+    el.append(win(null,
+      h('div', { class: 'shophead' }, h('div', { class: 'wtitle' }, 'Tienda'), h('div', { class: 'goldpill' }, `◎ ${fmt(RUN.gold)}`)),
+      vimg('nd_tienda'), h('p', { class: 'story' }, 'Un buhonero con la cara tapada vende cosas que no deberían estar aquí.'),
+      tabs, list,
+      h('div', { class: 'row' }, btn('Grupo y equipo', () => UI.party(() => UI.shop(n, tab))), btn('Salir', () => { UI._shopTab = null; UI.map(); }, 'gold'))));
   },
   rest() {
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
@@ -2956,10 +3287,12 @@ const UI = {
     const row = (id, inParty) => {
       const hh = RUN.heroes[id]; const st = heroStats(hh); const up = canImprove(id);
       return h('div', { class: 'pcard' + (hh.ko ? ' ko' : ''), onclick: () => UI.heroDetail(id, back) },
-        spriteImg('h_' + id, 1), h('div', { class: 'pc-info' }, h('b', {}, HEROES[id].name), h('small', {}, ` Nv${hh.lvl} · ${HEROES[id].title}`),
-          h('div', {}, hh.ko ? 'KO' : `PV ${hh.hp}/${st.hp} · PM ${hh.mp}/${st.mp}`),
-          h('div', { class: 'eqline' }, SLOTS.filter(k => slotUsable(id, k)).map(k => hh.equip[k] ? EQUIP[hh.equip[k]].name : '—').join(' · '))),
-        h('div', { class: 'pc-side' }, h('span', { class: 'tag' }, inParty ? 'Grupo' : 'Banquillo'), up ? h('span', { class: 'tag up' }, '▲ Mejora') : null));
+        spriteImg('h_' + id, 1), h('div', { class: 'pc-info' },
+          h('div', { class: 'pc-top' }, h('b', {}, HEROES[id].name), h('span', { class: 'lv' }, `Nv ${hh.lvl}`), h('span', { class: 'tag' + (inParty ? ' on' : '') }, inParty ? 'Lucha' : 'Banquillo')),
+          hh.ko ? h('div', { class: 'kot' }, 'KO') : h('div', { class: 'bars2' },
+            h('div', { class: 'bar2 hp' }, h('i', { style: `width:${100 * hh.hp / st.hp}%` }), h('span', {}, `PV ${hh.hp}/${st.hp}`)),
+            h('div', { class: 'bar2 mp' }, h('i', { style: `width:${st.mp ? 100 * hh.mp / st.mp : 0}%` }), h('span', {}, `PM ${hh.mp}/${st.mp}`))),
+          up ? h('div', { class: 'nt' }, '▲ Hay equipo mejor en la bolsa') : null));
     };
     RUN.party.forEach(id => list.append(row(id, true)));
     RUN.bench.forEach(id => list.append(row(id, false)));
@@ -3056,11 +3389,14 @@ const UI = {
     const usable = ['pocion', 'hipocion', 'eter', 'fenix', 'remedio', 'tonico'];
     Object.entries(RUN.items).forEach(([id, n]) => {
       const I = ITEMS[id];
-      list.append(h('div', { class: 'shoprow' }, h('span', {}, h('b', {}, `${I.name} ×${n}`), h('small', {}, ' ' + I.desc)),
-        usable.includes(id) ? btn('Usar', () => UI.useItemMap(id), 'small') : h('small', {}, 'en combate')));
+      const [g, c] = itemGlyph(I);
+      list.append(entry({ icon: g, icls: c, name: I.name, count: n, desc: I.desc,
+        action: usable.includes(id) ? btn('Usar', () => UI.useItemMap(id), 'small gold') : h('small', { class: 'tg' }, 'Solo en combate') }));
     });
     if (!Object.keys(RUN.items).length) list.append(h('p', {}, 'No llevas objetos.'));
-    const gear = RUN.gear.length ? h('div', {}, h('div', { class: 'sub' }, 'Equipo sin usar'), ...RUN.gear.map(g => h('p', {}, h('b', {}, EQUIP[g].name), ' · ', gearDesc(g)))) : null;
+    const gear = RUN.gear.length ? h('div', {}, h('div', { class: 'sub' }, 'Equipo en la bolsa'),
+      ...RUN.gear.map(g => entry({ icon: slotIcon(EQUIP[g].slot), icls: 'tier' + (EQUIP[g].tier || 0), name: EQUIP[g].name, sub: gearSub(g), chips: gearChips(g), note: gearNote(g) })),
+      btn('Grupo y equipo', () => UI.party(() => UI.itemsMenu()))) : null;
     el.append(win('Objetos', list, gear, btn('Volver', () => UI.map(), 'gold')));
   },
   useItemMap(id) {
@@ -3137,6 +3473,42 @@ function heroFacts(id) {
   return h('div', { class: 'facts' }, h('span', {}, `✦ ${SKILLS[H.start].name}`), h('span', {}, hands));
 }
 function gearStat(id) { const e = EQUIP[id]; return e.slot === 'weapon' ? `ATQ +${e.atk}${e.mag ? ` · MAG +${e.mag}` : ''}` : gearDesc(id); }
+// ---------- fichas claras para tiendas y menús ----------
+const STATCLS = { ATQ: 'atk', MAG: 'mag', DEF: 'def', RES: 'res', PV: 'hp', PM: 'mp', VEL: 'spd' };
+function statChip(n, v) { return h('span', { class: 'st ' + (STATCLS[n] || '') }, `${n} ${v > 0 ? '+' : ''}${v}`); }
+function gearChips(id) {
+  const e = EQUIP[id], out = [];
+  if (e.slot === 'weapon') { out.push(statChip('ATQ', e.atk)); if (e.mag) out.push(statChip('MAG', e.mag)); }
+  else if (e.slot === 'shield' || e.slot === 'armor') { out.push(statChip('DEF', e.def)); out.push(statChip('RES', e.res)); if (e.hp) out.push(statChip('PV', e.hp)); }
+  return out;
+}
+const SLOTNAME = { weapon: 'Arma', shield: 'Escudo', armor: 'Armadura', acc: 'Accesorio' };
+function gearSub(id) {
+  const e = EQUIP[id];
+  if (e.slot === 'weapon') return 'Arma · ' + HERO_ORDER.filter(x => HEROES[x].wtype.includes(e.wtype)).map(x => HEROES[x].name).join(', ');
+  if (e.slot === 'acc') return 'Accesorio · ' + (e.desc || gearDesc(id));
+  return SLOTNAME[e.slot];
+}
+function gearNote(id) {
+  const u = RUN && bestUseFor(id);
+  if (u && u.gain > 0.5) return h('div', { class: 'nt' }, `▲ Mejora a ${HEROES[u.hero].name}: `, ...u.diff.map(([n, d]) => statChip(n, d)));
+  return h('div', { class: 'nt no' }, u ? 'Ahora no mejora a nadie' : 'Nadie del grupo puede usarlo');
+}
+function itemGlyph(I) { return I.revive ? ['❂', 'gold'] : I.heal ? ['✚', 'green'] : I.mp ? ['✦', 'blue'] : I.cleanse ? ['✿', 'teal'] : I.dmg ? ['✹', 'orange'] : ['◆', '']; }
+function faceIcon(id) { const d = h('div', { class: 'pface ic-face' }); setTimeout(() => UI.face(d, id, 42, 2.3), 0); return d; }
+// una ficha: icono · nombre + datos · botón
+function entry(o) {
+  return h('div', { class: 'ent' + (o.sold ? ' sold' : '') + (o.onTap ? ' tap' : ''), onclick: o.onTap || null },
+    o.iconEl || h('div', { class: 'ic ' + (o.icls || '') }, o.icon || '◆'),
+    h('div', { class: 'eb' },
+      h('div', { class: 'nm' }, o.name, o.count ? h('span', { class: 'cnt' }, ` ×${o.count}`) : null),
+      o.sub ? h('div', { class: 'tg' }, o.sub) : null,
+      o.chips && o.chips.length ? h('div', { class: 'chips2' }, ...o.chips) : null,
+      o.desc ? h('div', { class: 'ds' }, o.desc) : null,
+      o.note || null),
+    o.sold ? h('div', { class: 'soldtag' }, 'Vendido') : o.price != null ? h('button', { class: 'price', disabled: o.cant ? '' : null, onclick: e => { e.stopPropagation(); if (o.cant) { Audio8.sfx('cancel'); return; } o.onBuy(); } }, `◎ ${fmt(o.price)}`)
+      : o.action || null);
+}
 function slotIcon(s) { return { weapon: '⚔', shield: '⛨', armor: '⛊', acc: '◈' }[s]; }
 function gearDesc(id) {
   const e = EQUIP[id];
