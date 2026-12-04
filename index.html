@@ -1192,10 +1192,24 @@ const Audio8 = (() => {
   }
   function fadeOut(b) { if (!b) return; const t = ctx.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + 0.6); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 2500); }
 
+  // los navegadores no dejan sonar nada hasta que el jugador toca la pantalla:
+  // al primer toque/clic/tecla se desbloquea el audio y arranca la música que tocaba
+  const unlock = () => {
+    init(); if (!ctx) return;
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    if (!unlock.done) {   // iOS: un sonido vacío dentro del gesto termina de desbloquear
+      try { const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+      unlock.done = true;
+    }
+    if (ctx.state === 'running') ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => window.removeEventListener(ev, unlock, true));
+  };
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, unlock, true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state === 'suspended' && unlock.done) ctx.resume().catch(() => {}); });
+
   return {
     init,
     has: name => !!SONGS[name],
-    get current() { return current; }, get pending() { return pending; },
+    get current() { return current; }, get pending() { return pending; }, get state() { return ctx ? ctx.state : 'none'; },
     play(name, force) {
       init(); if (!ctx || !SONGS[name]) return;
       if (force) { holdUntil = 0; pending = null; clearTimeout(holdTimer); }
