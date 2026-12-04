@@ -941,8 +941,12 @@ const Audio8 = (() => {
     h(t, v) { const n = noiseSrc(t, t + 0.12), b = filt('highpass', 7500), g = vca(t, 0.001, 0.08 * v, 0.005, 0.015); n.connect(b); b.connect(g); out(g); },
     c(t, v) { const n = noiseSrc(t, t + 2.2), b = filt('highpass', 4200), g = vca(t, 0.002, 0.22 * v, 0.01, 0.5); n.connect(b); b.connect(g); out(g, null, 0.6); },
     w(t, v) { const g = vca(t, 0.001, 0.22 * v, 0.005, 0.02); osc('sine', 1250, t, t + 0.1).connect(g); osc('triangle', 2100, t, t + 0.06).connect(g); out(g, null, 0.3); },
-    a(t, v) { [2210, 3180, 4720, 1580].forEach((f, i) => { const g = vca(t, 0.001, [0.16, 0.1, 0.07, 0.12][i] * v, 0.01, [0.5, 0.35, 0.25, 0.2][i]); osc('sine', f, t, t + 2).connect(g); out(g, null, 0.6); });
-      DRUM.s(t, 0.5 * v); },
+    // martillo de fragua: golpe grave y seco, con un chasquido metálico corto (sin campanadas)
+    a(t, v) {
+      const o = osc('sine', 110, t, t + 0.4), g = vca(t, 0.002, 0.42 * v, 0.01, 0.08); o.frequency.exponentialRampToValueAtTime(55, t + 0.18); o.connect(g); out(g, null, 0.3);
+      const n = noiseSrc(t, t + 0.2), lp = filt('lowpass', 900, 0.8), gn = vca(t, 0.001, 0.3 * v, 0.005, 0.04); n.connect(lp); lp.connect(gn); out(gn, null, 0.35);
+      const m = osc('square', 640, t, t + 0.1), bp = filt('bandpass', 1300, 3), gm = vca(t, 0.001, 0.035 * v, 0.004, 0.02); m.connect(bp); bp.connect(gm); out(gm, null, 0.25);
+    },
     g(t, v) { const n = noiseSrc(t, t + 2.5), b = filt('lowpass', 900, 1), g = vca(t, 0.3, 0.2 * v, 0.6, 0.8); n.connect(b); b.connect(g); out(g, null, 0.8); },   // gong / swell
   };
 
