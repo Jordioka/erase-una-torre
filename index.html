@@ -926,6 +926,11 @@ const Audio8 = (() => {
       osc('sawtooth', f, t, end).connect(lp); const s = osc('sine', f, t, end), gs = ctx.createGain(); gs.gain.value = 0.55; s.connect(gs); gs.connect(g);
       lp.connect(g); out(g, null, 0.08);
     },
+    bassL(m, t, d, v) {   // bajo rápido y ligero (semicorcheas)
+      const f = mtof(m), end = t + d + 0.15, g = vca(t, 0.004, v, d, 0.04, 0.6), lp = filt('lowpass', 900, 3);
+      lp.frequency.setValueAtTime(1800, t); lp.frequency.setTargetAtTime(500, t, 0.05);
+      osc('sawtooth', f, t, end).connect(lp); lp.connect(g); out(g);
+    },
     timp(m, t, d, v) {
       const f = mtof(m), end = t + 1.6, g = vca(t, 0.004, v, 0.02, 0.38), o = osc('sine', f * 1.08, t, end);
       o.frequency.setTargetAtTime(f, t, 0.04); o.connect(g);
@@ -965,6 +970,9 @@ const Audio8 = (() => {
     light:  'k . . . h . . . k . . . h . h .',
     tick:   'kw . w . hw . w . kw . w . hw . w w',
     waltz:  'k . . . h . . . h . . .',
+    rock:   'k . h . s . h k . k h . s . h s',
+    rock3:  'k . h . s . h k s . h h',
+    heavy2: 'k . h . a . h k k k h . a . h h',
     wwaltz: 'k . h . s . h . s . h h',
     none:   '',
   };
@@ -986,6 +994,14 @@ const Audio8 = (() => {
         if (s % 2 === 0 || dyn > 1) INST.stacc(ctone(ch, [0, 1, 2, 1][s % 4] + 3, mid), t, P * 1.5, 0.06 * dyn);
         if (s === 0) { INST.brass(ctone(ch, 0, mid), t, P * 3, 0.05 * dyn); INST.brass(ctone(ch, 2, mid), t, P * 3, 0.04 * dyn); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.42 * dyn); }
         if (s === steps / 2) INST.timp(ctone(ch, 0, lo), t, 0.5, 0.3 * dyn);
+        break;
+      }
+      case 'rush': {   // modo combate de jefe: bajo en semicorcheas, trémolo de cuerdas y golpes de metal
+        INST.bassL(ctone(ch, 0, lo) + [0, 12, 7, 12][s % 4], t, P * 0.85, 0.15 * dyn);
+        if (s % 2 === 0) INST.stacc(ctone(ch, [0, 1, 2, 1][(s / 2) % 4] + 3, mid), t, P * 1.6, 0.045 * dyn);
+        if (s === 0) { ch.iv.slice(0, 3).forEach(x => INST.strings(mid + ch.r + x + 12, t, barDur * 0.97, 0.018 * dyn)); INST.timp(ctone(ch, 0, lo), t, 0.5, 0.42 * dyn); }
+        if (s === 0 || s === 6 || s === 12) ch.iv.slice(0, 2).forEach(x => INST.brass(mid + 12 + ch.r + x, t, P * 1.4, 0.032 * dyn));
+        if (s === steps / 2) INST.timp(ctone(ch, 2, lo), t, 0.4, 0.25 * dyn);
         break;
       }
       case 'march': {
@@ -1059,84 +1075,94 @@ const Audio8 = (() => {
           m: 'C6 - B5 - A5 - - E5 G5 - F#5 - E5 - - - E6 - D6 - C6 - G5 - B5 - - - F#5 - - - C6 - B5 - A5 - E5 - G5 - A5 - B5 - - - C6 - - - F5 - A5 - B5 - - - D#5 - F#5 -' },
       ] },
     // ---- jefes ----
-    b_coco: { bpm: 132, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
+    b_coco: { bpm: 184, beats: 4, loop: 1, order: [0, 1, 2, 1, 3, 2],
       sec: [
-        { c: 'Cm Ab Cm G', acc: 'box', dr: 'none', in: [[BE, 12, 0.05]], m: 'C5 - D#5 - G5 - F#5 - G5 - - - D#5 - C5 - C5 - D#5 - G5 - A#5 - B4 - - - G4 - - -' },
-        { c: 'Cm Ab Cm G Cm Ab Fm G', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.06], [S_, 12, 0.025]],
-          m: 'C5 - - D#5 G5 - F#5 - G5 - - - D#5 - C5 - C5 - - D#5 G5 - A#5 - B4 - - - G4 - - - C5 - D#5 - F5 - G5 - G#5 - - - G5 - F5 - F5 - G#5 - C6 - B5 - B5 - - - G5 - D5 -' },
-        { c: 'Ab Bb Cm Cm Ab Bb G G', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [L_, 0, 0.035]],
-          m: 'G#5 - G5 - F5 - D#5 - F5 - D#5 - D5 - A#4 - C5 - D#5 - G5 - C6 - B5 - C6 - - - . . G#5 - G5 - F5 - G#5 - A#5 - G#5 - G5 - F5 - D5 - - - G5 - - - B4 - D5 - F5 - G5 -' },
+        { c: 'Cm Cm', acc: 'rush', dr: 'rock', in: [[B_, 0, 0.06], [B_, -12, 0.04]], m: ['C5 C5 . C5 D#5 . D5 .', 'C5 C5 . G5 F#5/F5 E5/D#5 D5/C#5 C5'] },
+        { c: 'Cm Ab Fm G Cm Ab Fm G', acc: 'rush', dr: 'rock', in: [[L_, 0, 0.05], [B_, -12, 0.03]],
+          m: ['C6 - G5 - D#5 - C5 -', 'G#5 - - G5 F5 - D#5 -', 'F5 - G#5 - C6 - D#6 -', 'D6 - - - B5/C6 D6/C6 B5/A5 G5', 'C6 - G5 - D#5 - C5 -', 'G#5 - - A#5 C6 - D#6 -', 'F6 - D#6 - D6 - C6 -', 'B5 - G5 - D6 - B5 -'] },
+        { c: 'Ab Bb Gm Cm Ab Bb G G', acc: 'drive', dr: 'battle', dyn: 1.1, in: [[B_, 0, 0.06], [S_, 12, 0.03]],
+          m: ['C6 - - - D#6 - G#6 -', 'F6 - - - D6 - A#5 -', 'D6 - D#6 - F6 - G6 -', 'D#6 - - - C6 - - -', 'C6 - - D#6 G#6 - C7 -', 'A#6 - G#6 - G6 - F6 -', 'G6 - - - F6/D#6 D6/C6 B5/A5 G5', 'B5 - - - D6 - G6 -'] },
+        { c: 'Fm G Fm G', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [L_, 0, 0.035]],
+          m: ['F5/G5 G#5/A#5 C6/A#5 G#5/G5 F5 - C6 -', 'B5/C6 D6/C6 B5/G5 D5/G5 B5 - D6 -', 'F6/D#6 C6/G#5 F5/G#5 C6/D#6 F6 - - -', 'G6 - - - D6 - B5 -'] },
       ] },
-    b_dama: { bpm: 176, beats: 3, loop: 0, order: [0, 1, 0, 1],
+    b_dama: { bpm: 200, beats: 3, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Am Dm E Am F Dm E E', acc: 'waltz', dr: 'wwaltz', in: [[S_, 0, 0.055], [L_, 0, 0.03]],
-          m: 'A5 - - - C6 B5 A5 - F5 - D5 - G#5 - - - B5 A5 A5 - E5 - - - F5 - - - A5 G5 F5 - D5 - A5 - G#5 - B5 - D6 - E6 - - - - -' },
-        { c: 'Dm Am E Am Dm Am B E', acc: 'waltz', dr: 'wwaltz', in: [[B_, 0, 0.055], [S_, -12, 0.03]],
-          m: 'D6 - - - C6 B5 C6 - - - B5 A5 B5 - G#5 - E5 - A5 - - - - - F6 - - - E6 D6 C6 - - - B5 A5 D#6 - - - C6 B5 B5 - G#5 - E5 -' },
+        { c: 'Am E', acc: 'waltz', dr: 'rock3', in: [[B_, 0, 0.06], [S_, 0, 0.03]], m: ['A5 . A5 . A5 .', 'G#5 . G#5 . B5/C6 D6/E6'] },
+        { c: 'Am Dm G C F Dm E E', acc: 'waltz', dr: 'rock3', dyn: 1.2, in: [[S_, 0, 0.055], [L_, 0, 0.035]],
+          m: ['E6 - - - C6 A5', 'F6 - - - D6 A5', 'D6 - - - B5 G5', 'E6 - - - C6 G5', 'A6 - - - F6 C6', 'D6 - F6 - A6 -', 'G#6 - - - E6 B5', 'E6 - D6/C6 B5/A5 G#5/F#5 E5'] },
+        { c: 'F G Em Am F G E E', acc: 'waltz', dr: 'rock3', dyn: 1.3, in: [[B_, 0, 0.06], [S_, -12, 0.03]],
+          m: ['C6 - - - A5 F5', 'D6 - - - B5 G5', 'B5 - - - G5 E5', 'C6 - - - A5 E5', 'A5 - C6 - F6 -', 'G6 - F6 - D6 -', 'E6 - - - G#6 -', 'B6 - - - - -'] },
       ] },
-    b_sastre: { bpm: 176, beats: 4, loop: 0, order: [0, 1, 0, 1],
+    b_sastre: { bpm: 188, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Gm D Gm D Eb Bb Cm D', acc: 'stacc', dr: 'drive', in: [[ST, 0, 0.09], [L_, 0, 0.035]],
-          m: 'G5 . A#5 . D6 . A#5 . A5 . F#5 . D5 . F#5 . G5 . A#5 . D6 . G6 . F#6 - - - D6 - - - D#6 . D6 . C6 . A#5 . D6 . C6 . A#5 . F5 . D#5 - G5 - C6 - D#6 - D6 - - - F#5 - A5 -' },
-        { c: 'Cm Gm D Gm Cm Bb Eb D', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [B_, -12, 0.04]],
-          m: 'C6 - - - A#5 - G5 - A#5 - - - G5 - D5 - F#5 - - - A5 - D6 - D6 - - - A#5 - - - C6 - - - D#6 - G6 - F6 - - - D6 - A#5 - D#6 - - - C6 - G5 - F#5 - - - A5 - - -' },
+        { c: 'Gm Gm', acc: 'stacc', dr: 'rock', in: [[ST, 0, 0.09], [B_, 0, 0.04]], m: ['G4 . G4 . G4 . A#4 C5', 'D5 . D5 . C#5/D5 F5/G5 A#5/A5 G5'] },
+        { c: 'Gm D Eb D Gm D Cm D', acc: 'rush', dr: 'rock', in: [[L_, 0, 0.05], [ST, 0, 0.05]],
+          m: ['G5 - D5 - G5 - A#5 -', 'A5 - F#5 - D5 - F#5/A5 D6', 'D#6 - - D6 C6 - A#5 -', 'A5 - - - - - D5 -', 'G5 - D5 - G5 - A#5 -', 'A5 - F#5 - D5 - A5 -', 'C6 - D#6 - G6 - F6/D#6 D6/C6', 'D6 - - - F#6 - A6 -'] },
+        { c: 'Eb F Bb Gm Eb F D D', acc: 'gallop', dr: 'gallop', dyn: 1.1, in: [[B_, 0, 0.055], [S_, 0, 0.035]],
+          m: ['G6 - - - F6 - D#6 -', 'F6 - - - D#6 - D6 -', 'D6 - F6 - A#6 - F6 -', 'G6 - - - D6 - - -', 'G6 - - - A#6 - G6 -', 'A6 - - - C7 - A6 -', 'F#6 - - - A6 - F#6 -', 'D6 - C6/A#5 A5/G5 F#5/E5 D5 - -'] },
       ] },
-    b_herrero: { bpm: 120, beats: 4, loop: 0, order: [0, 1, 0, 1],
+    b_herrero: { bpm: 176, beats: 4, loop: 1, order: [0, 1, 2, 3, 1, 2],
       sec: [
-        { c: 'Em Em C D Em Em C B', acc: 'drive', dr: 'heavy', in: [[B_, 0, 0.065], [H_, -12, 0.04]],
-          m: 'E4 - - - G4 - F#4 E4 B4 - - - - - . . C5 - B4 A4 G4 - A4 - F#4 - - - D4 - - - E4 - - - G4 - B4 - E5 - - - D5 - B4 - C5 - - - E5 - G5 - F#5 - - - D#5 - - -' },
-        { c: 'Am Em Am B C D Em Em', acc: 'drive', dr: 'heavy', in: [[S_, 0, 0.05], [C_, -12, 0.05]],
-          m: 'A5 - - - G5 - E5 - G5 - - - B5 - - - C6 - - - B5 - A5 - F#5 - - - D#5 - B4 - E5 - - - G5 - C6 - D6 - - - F#5 - A5 - B5 - - - - - G5 - E5 - - - - - . .' },
+        { c: 'Em Em', acc: 'rush', dr: 'heavy2', in: [[B_, 0, 0.065], [H_, -12, 0.04]], m: ['E4 E4 . E4 G4 . E4 .', 'E4 E4 . B4 A#4 . A4 G4'] },
+        { c: 'Em C D B Em C Am B', acc: 'rush', dr: 'heavy2', in: [[B_, 0, 0.06], [S_, 12, 0.025]],
+          m: ['E5 - - B4 E5 - G5 -', 'F#5 - E5 - C5 - E5 -', 'D5 - - A4 D5 - F#5 -', 'D#5 - - - B4 - - -', 'E5 - - B4 E5 - G5 -', 'A5 - G5 - E5 - C6 -', 'B5 - A5 - G5 - E5 -', 'F#5 - D#5 - B4 - D#5 -'] },
+        { c: 'Am B Em C Am B C D', acc: 'drive', dr: 'battle', dyn: 1.1, in: [[S_, 0, 0.055], [C_, -12, 0.05]],
+          m: ['A5 - - - C6 - E6 -', 'D#6 - - - B5 - F#5 -', 'G5 - - - B5 - E6 -', 'G6 - - - E6 - C6 -', 'A5 - - C6 E6 - A6 -', 'F#6 - - - D#6 - B5 -', 'C6 - - - E6 - G6 -', 'F#6 - D6 - A5 - F#5 -'] },
+        { c: 'Em D C B', acc: 'gallop', dr: 'gallop', in: [[L_, 0, 0.045], [S_, 0, 0.035]],
+          m: ['E6/D6 B5/G5 E5/G5 B5/E6 G6 - - -', 'F#6/E6 D6/A5 F#5/A5 D6/F#6 A6 - - -', 'G6/E6 C6/G5 E5/G5 C6/E6 G6 - E6 -', 'D#6 - - - F#6 - B6 -'] },
       ] },
-    b_lloradora: { bpm: 110, beats: 4, loop: 0, order: [0, 1, 0, 1],
+    b_lloradora: { bpm: 168, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Dm Gm A Dm Bb Gm A A', acc: 'arp', dr: 'light', in: [[S_, 0, 0.055], [L_, 0, 0.03]],
-          m: 'A5 - - - G5 F5 E5 F5 D5 - - - A#4 - D5 - E5 - - - C#5 - A4 - D5 - - - - - F5 - F5 - G5 - A5 - D6 - D6 - C6 - A#5 - G5 - A5 - - - G5 - E5 - C#5 - - - E5 - A5 -' },
-        { c: 'Bb F C Dm Bb F Gm A', acc: 'drive', dr: 'drive', in: [[C_, 0, 0.06], [B_, 0, 0.045]],
-          m: 'D6 - - - C6 - A#5 - C6 - - - A5 - F5 - E5 - G5 - C6 - E6 - D6 - - - - - A5 - F6 - - - D6 - A#5 - C6 - - - A5 - F5 - G5 - A#5 - D6 - G6 - E6 - - - C#6 - A5 -' },
+        { c: 'Dm Bb', acc: 'pad', dr: 'none', in: [[C_, 0, 0.07], [B_, -12, 0.04]], m: ['D5 - - - F5 - - -', 'A5 - - - A#5/A5 G5/F5 E5/D5 C#5'] },
+        { c: 'Dm Bb C A Dm Bb Gm A', acc: 'rush', dr: 'rock', in: [[S_, 0, 0.055], [L_, 0, 0.03]],
+          m: ['D6 - - A5 F5 - A5 -', 'A#5 - - F5 D5 - F5 -', 'G5 - - E5 C5 - E5 -', 'C#6 - - - A5 - E5 -', 'D6 - - A5 F5 - D6 -', 'F6 - - D6 A#5 - F6 -', 'G6 - F6 - D6 - A#5 -', 'A5 - - - C#6 - E6 -'] },
+        { c: 'Bb C Am Dm Bb C A A', acc: 'drive', dr: 'battle', dyn: 1.15, in: [[C_, 0, 0.065], [B_, 0, 0.05]],
+          m: ['F6 - - - D6 - A#5 -', 'G6 - - - E6 - C6 -', 'E6 - - - C6 - A5 -', 'D6 - - - - - A5 -', 'F6 - - - G6 - A6 -', 'G6 - - - E6 - C6 -', 'C#6 - E6 - A6 - G6 -', 'E6 - C#6 - A5 - - -'] },
       ] },
-    b_relojero: { bpm: 144, beats: 4, loop: 0, order: [0, 1, 0, 1],
+    b_relojero: { bpm: 192, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Bm G A F# Bm G Em F#', acc: 'tick', dr: 'tick', in: [[L_, 0, 0.045], [S_, 0, 0.035]],
-          m: 'B5 - F#5 - D5 - F#5 - G5 - - - B5 - D6 - C#6 - - - A5 - E5 - F#5 - - - A#5 - C#6 - B5 - F#5 - D5 - F#5 - G5 - D6 - B5 - G5 - E5 - G5 - B5 - E6 - C#6 - - - A#5 - F#5 -' },
-        { c: 'G A Bm Bm G A F# F#', acc: 'drive', dr: 'tick', in: [[B_, 0, 0.055], [S_, 12, 0.025]],
-          m: 'D6 - - - B5 - G5 - E6 - - - C#6 - A5 - F#6 - - - D6 - B5 - F#5 - B5 - D6 - F#6 - G6 - - - D6 - B5 - A5 - C#6 - E6 - A6 - F#6 - - - C#6 - A#5 - F#5 - - - - - . .' },
+        { c: 'Bm F#', acc: 'tick', dr: 'tick', in: [[ST, 0, 0.08], [B_, 0, 0.04]], m: ['B5 . F#5 . B5 . F#5 .', 'A#5 . F#5 . A#5/C#6 E6/C#6 A#5/F#5 E5'] },
+        { c: 'Bm G A F# Bm G Em F#', acc: 'rush', dr: 'tick', in: [[L_, 0, 0.05], [S_, -12, 0.025]],
+          m: ['B5 - F#5 B5 D6 - B5 -', 'D6 - B5 D6 G6 - D6 -', 'E6 - C#6 E6 A6 - E6 -', 'F#6 - - - C#6 - A#5 -', 'B5 - F#5 B5 D6 - F#6 -', 'G6 - F#6 - D6 - B5 -', 'E6 - G6 - B6 - G6 -', 'F#6 - E6/D6 C#6/A#5 C#6 - F#6 -'] },
+        { c: 'G A D Bm G A F# F#', acc: 'drive', dr: 'rock', dyn: 1.1, in: [[B_, 0, 0.06], [S_, 12, 0.03]],
+          m: ['B5 - - - G5 - D5 -', 'C#6 - - - A5 - E5 -', 'D6 - - - A5 - F#5 -', 'B5 - - - F#5 - D5 -', 'G5 - B5 - D6 - G6 -', 'A6 - G6 - E6 - C#6 -', 'A#5 - C#6 - F#6 - E6 -', 'C#6 - - - A#5 - F#5 -'] },
       ] },
-    b_jardinera: { bpm: 126, beats: 4, loop: 0, order: [0, 1, 0, 1],
+    b_jardinera: { bpm: 180, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Fm Db Eb C Fm Db Bbm C', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.055], [H_, -12, 0.035]],
-          m: 'F5 - - - G#5 - C6 - C#6 - - - C6 - G#5 - G5 - - - A#5 - D#6 - E6 - - - C6 - G5 - F5 - G5 - G#5 - C6 - C#6 - F6 - D#6 - C#6 - C#6 - C6 - A#5 - G#5 - G5 - - - E5 - C5 -' },
-        { c: 'Db Eb Fm Fm Bbm C Db C', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.055], [C_, -12, 0.045]],
-          m: 'G#5 - - - F5 - C#5 - A#5 - - - G5 - D#5 - C6 - - - G#5 - F5 - C6 - D#6 - F6 - - - F6 - - - C#6 - A#5 - G6 - - - E6 - C6 - G#6 - - - F6 - C#6 - G6 - - - E6 - - -' },
+        { c: 'Fm Db', acc: 'rush', dr: 'rock', in: [[B_, 0, 0.06], [S_, 0, 0.03]], m: ['F5 . C5 . F5 . G#5 .', 'C#6 . C6 . A#5/G#5 G5/F5 E5/D#5 E5'] },
+        { c: 'Fm Db Eb C Fm Db Bbm C', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.055], [L_, 0, 0.03]],
+          m: ['F5 - - C6 G#5 - F5 -', 'F5 - - C#6 A#5 - F5 -', 'G5 - - D#6 A#5 - G5 -', 'E5 - - C6 G5 - E5 -', 'F5 - - C6 G#5 - F6 -', 'F6 - D#6 - C#6 - G#5 -', 'A#5 - C#6 - F6 - C#6 -', 'C6 - - - E6 - G6 -'] },
+        { c: 'Db Eb C Fm Db Eb Bbm C', acc: 'rush', dr: 'rock', dyn: 1.1, in: [[B_, 0, 0.06], [C_, -12, 0.045]],
+          m: ['G#6 - - - F6 - C#6 -', 'G6 - - - D#6 - A#5 -', 'E6 - - - G6 - C6 -', 'C6 - - - G#5 - F5 -', 'F6 - - - G#6 - F6 -', 'G6 - - - A#6 - G6 -', 'F6 - C#6 - A#5 - F6 -', 'E6 - - - - - . .'] },
       ] },
-    b_cartero: { bpm: 120, beats: 4, loop: 0, order: [0, 1, 0, 1],
+    b_cartero: { bpm: 176, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Am Am Dm E Am F E Am', acc: 'march', dr: 'march', in: [[B_, 0, 0.06], [H_, -12, 0.035]],
-          m: 'A4 - - A4 C5 - E5 - A5 - - - G5 - E5 - F5 - - D5 F5 - A5 - G#5 - - - E5 - - - A5 - - A5 C6 - A5 - F5 - - - A5 - C6 - B5 - - G#5 E5 - B5 - A5 - - - - - . .' },
-        { c: 'F C Dm E F G Am E', acc: 'march', dr: 'march', in: [[S_, 0, 0.05], [L_, 0, 0.03]],
-          m: 'A5 - - - C6 - F6 - E6 - - - C6 - G5 - F5 - - - A5 - D6 - B5 - - - G#5 - E5 - C6 - - - A5 - F5 - D6 - - - B5 - G5 - E6 - - - C6 - A5 - G#5 - - - B5 - E6 -' },
+        { c: 'Am Am', acc: 'march', dr: 'march', in: [[B_, 0, 0.06], [H_, -12, 0.04]], m: ['A4 . A4 A4 A4 . A4 A4', 'A4 . E5 . A5/G5 F5/E5 D5/C5 B4'] },
+        { c: 'Am F G E Am F Dm E', acc: 'march', dr: 'march', dyn: 1.2, in: [[B_, 0, 0.06], [S_, 12, 0.025]],
+          m: ['A5 - - E5 A5 B5 C6 -', 'C6 - - A5 F5 - A5 -', 'B5 - - G5 D5 - G5 -', 'G#5 - - - E5 - - -', 'A5 - - E5 A5 B5 C6 -', 'F6 - E6 - C6 - A5 -', 'D6 - C6 - A5 - F5 -', 'E5 - G#5 - B5 - E6 -'] },
+        { c: 'F G Am Am F G E E', acc: 'rush', dr: 'rock', dyn: 1.1, in: [[S_, 0, 0.055], [L_, 0, 0.035]],
+          m: ['F6 - - - C6 - A5 -', 'G6 - - - D6 - B5 -', 'C6 - E6 - A6 - E6 -', 'C6 - - - A5 - - -', 'F6 - - - A6 - F6 -', 'G6 - - - B6 - G6 -', 'E6 - - - G#6 - B6 -', 'G#6 - E6 - B5 - G#5 -'] },
       ] },
-    b_baul: { bpm: 136, beats: 4, loop: 1, order: [0, 1, 2, 1],
+    b_baul: { bpm: 176, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Am Em Dm E Am C Dm E', acc: 'box', dr: 'none', in: [[BE, 12, 0.05]],
-          m: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - A4 - - -' },
-        { c: 'Am Em Dm E Am C Dm E', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.06], [S_, 12, 0.03]],
-          m: 'E5 - C5 D5 E5 - A4 - B4 C5 D5 - E5 - - - F5 E5 D5 - C5 - A4 - B4 A4 G#4 - A4 - - - E5 - C5 D5 E5 - A4 - G4 A4 B4 - C5 - - - D5 C5 B4 - A4 - E4 - G#4 A4 B4 - E5 - - -' },
-        { c: 'F G Em Am F G E E', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [C_, 0, 0.045]],
-          m: 'A5 - - - C6 - F6 - G6 - - - D6 - B5 - E6 - - - B5 - G5 - A5 - - - E5 - C5 - F5 - A5 - C6 - F6 - D6 - B5 - G5 - D6 - G#5 - - - B5 - - - E6 - - - - - . .' },
+        { c: 'F#m C#', acc: 'box', dr: 'none', dyn: 1.5, in: [[BE, 0, 0.08], [S_, -12, 0.03]], m: ['F#5 - - - C#6 - - -', 'C#6 - B5/A5 G#5/F5 G#5 - C#5 -'] },
+        { c: 'F#m D E C# F#m D Bm C#', acc: 'rush', dr: 'rock', in: [[L_, 0, 0.05], [BE, 12, 0.03]],
+          m: ['F#5 - A5 - C#6 - F#6 -', 'F#6 - E6 - D6 - A5 -', 'B5 - G#5 - E5 - G#5 -', 'C#6 - - - G#5 - F5 -', 'F#5 - A5 - C#6 - F#6 -', 'A6 - G#6 - F#6 - D6 -', 'D6 - C#6 - B5 - F#5 -', 'F5 - G#5 - C#6 - F5 -'] },
+        { c: 'D E C#m F#m D E C# C#', acc: 'drive', dr: 'battle', dyn: 1.1, in: [[B_, 0, 0.06], [C_, -12, 0.045]],
+          m: ['A5 - - - D6 - F#6 -', 'G#6 - - - E6 - B5 -', 'C#6 - - - E6 - G#6 -', 'F#6 - - - C#6 - A5 -', 'D6 - F#6 - A6 - F#6 -', 'E6 - G#6 - B6 - G#6 -', 'F6 - - - G#6 - C#7 -', 'C#6 - - - - - . .'] },
       ] },
-    b_velada: { bpm: 100, beats: 4, loop: 1, order: [0, 1, 2, 2],
+    b_velada: { bpm: 168, beats: 4, loop: 1, order: [0, 1, 2, 1, 2],
       sec: [
-        { c: 'Bbm Gb Db Ab', acc: 'pad', dr: 'none', in: [[C_, 0, 0.07]], m: 'F5 - - - - - C#5 - D#5 - - - C#5 - A#4 - C#5 - - - F5 - G#5 - G#5 - - - D#5 - - -' },
-        { c: 'Bbm Gb Db Ab Bbm Gb Eb F', acc: 'pad', dr: 'light', in: [[C_, 0, 0.065], [S_, 12, 0.03]],
-          m: 'F5 - - - - - C#5 - D#5 - - - C#5 - A#4 - C#5 - - - F5 - G#5 - G#5 - - - D#5 - - - F5 - - - A#5 - C#6 - C#6 - - - A#5 - F#5 - G5 - - - A#5 - D#6 - C6 - - - - - - -' },
-        { c: 'Bbm Gb Db Ab Bbm Gb Eb F', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.06], [C_, -12, 0.05]],
-          m: 'A#5 - - A#5 C#6 - F6 - F#6 - - - F6 - C#6 - F6 - - - D#6 - C#6 - C6 - - - G#5 - - - A#5 - - A#5 C#6 - F6 - F#6 - - - A#6 - F#6 - G6 - - - D#6 - A#5 - A5 - - - C6 - F6 -' },
+        { c: 'Bbm Gb', acc: 'pad', dr: 'none', in: [[C_, 0, 0.07], [H_, -12, 0.04]], m: ['A#4 - - - C#5 - F5 -', 'F#5 - - - F5/D#5 C#5/C5 A#4 -'] },
+        { c: 'Bbm Gb Db Ab Bbm Gb Eb F', acc: 'rush', dr: 'rock', in: [[B_, 0, 0.06], [S_, 12, 0.025]],
+          m: ['F5 - A#5 - C#6 - F6 -', 'F#6 - - - C#6 - A#5 -', 'G#5 - C#6 - F6 - C#6 -', 'D#6 - - - C6 - G#5 -', 'A#5 - C#6 - F6 - A#6 -', 'A#6 - G#6 - F#6 - C#6 -', 'D#6 - G6 - A#6 - G6 -', 'A6 - - - F6 - C6 -'] },
+        { c: 'Gb Ab Fm Bbm Gb Ab F F', acc: 'drive', dr: 'battle', dyn: 1.15, in: [[C_, 0, 0.07], [B_, 0, 0.05]],
+          m: ['A#5 - - - C#6 - F#6 -', 'C6 - - - D#6 - G#6 -', 'G#6 - - - F6 - C6 -', 'C#6 - - - - - F5 -', 'F#6 - - - C#6 - A#5 -', 'G#6 - - - D#6 - C6 -', 'A6 - - - F6 - C6 -', 'F6 - - - - - . .'] },
       ] },
-    final: { bpm: 152, beats: 4, loop: 1, order: [0, 1, 1, 2, 3, 1, 3],
+    final: { bpm: 172, beats: 4, loop: 1, order: [0, 1, 1, 2, 3, 1, 3],
       sec: [
         { c: 'Dm Bb Gm A', acc: 'pad', dr: 'none', in: [[C_, 0, 0.07], [H_, -12, 0.04]], m: 'D5 - - - - - - - D5 - - - F5 - - - G5 - - - A#5 - - - A5 - - - - - - -' },
-        { c: 'Dm Am Gm A Dm F Gm A', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.065], [S_, 12, 0.03], [C_, -12, 0.03]],
+        { c: 'Dm Am Gm A Dm F Gm A', acc: 'rush', dr: 'rock', in: [[B_, 0, 0.065], [S_, 12, 0.03]],
           m: 'A5 - F5 G5 A5 - D5 - E5 F5 G5 - A5 - - - A#5 A5 G5 - F5 - D5 - E5 D5 C#5 - D5 - - - A5 - F5 G5 A5 - D5 - C5 D5 E5 - F5 - - - G5 F5 E5 - D5 - A4 - C#5 D5 E5 - A5 - - -' },
         { c: 'Bb C Am Dm Bb C A A', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.055], [L_, 0, 0.035]],
           m: 'D6 - C6 - A#5 - F5 - E6 - D6 - C6 - G5 - C6 - - - E6 - A6 - F6 - - - D6 - - - D6 - F6 - A#6 - F6 - G6 - E6 - C6 - E6 - C#6 - - - E6 - - - A5 - C#6 - E6 - G6 -' },
@@ -1212,7 +1238,7 @@ const Audio8 = (() => {
       { c: 'D E C#m F#m D E C# C#', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.055], [C_, -12, 0.045], [S_, 12, 0.02]],
         m: 'F#6 - - F#6 A6 - F#6 - E6 - - E6 G#6 - E6 - C#6 - E6 - G#6 - E6 - F#6 - - - C#6 - - - A6 - F#6 - D6 - A5 - B5 - E6 - G#6 - B6 - F6 - - - G#6 - F6 - C#6 - - - - - . .' } ] },
   });
-  for (const k in SONGS) SONGS[k].sec.forEach(sc => { if (!sc._m) { sc._c = sc.c.split(' ').map(chord); sc._m = sc.m.split(' '); } });
+  for (const k in SONGS) SONGS[k].sec.forEach(sc => { if (Array.isArray(sc.m)) sc.m = sc.m.join(' '); if (!sc._m) { sc._c = sc.c.split(' ').map(chord); sc._m = sc.m.split(' '); } });
 
   // ---------------- secuenciador ----------------
   function schedule(horizon) {
@@ -1232,7 +1258,9 @@ const Audio8 = (() => {
       // melodía (corcheas)
       if (pos.s % 2 === 0) {
         const M = sec._m, perBar = S.beats * 2, idx = (pos.bar * perBar + pos.s / 2) % M.length, n = M[idx];
-        if (n && n !== '-' && n !== '.') {
+        if (n && n.includes('/')) {   // dos semicorcheas en una corchea
+          n.split('/').forEach((nn, k) => { const mm = midi(nn); if (mm != null) sec.in.forEach(([ins, oct, vol]) => INST[ins](mm + tr + oct, t + k * st, st * 0.9, vol * 0.9)); });
+        } else if (n && n !== '-' && n !== '.') {
           let hold = 1; while (M[(idx + hold) % M.length] === '-' && hold < 16) hold++;
           const m0 = midi(n) + tr; const dur = st * 2 * hold * 0.95;
           sec.in.forEach(([ins, oct, vol]) => INST[ins](m0 + oct, t, dur, vol));
