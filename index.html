@@ -275,6 +275,10 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .lvn { font-size: 12px; font-weight: 800; } .lvo { color: #9aa0c8; } .lva { color: #9aa0c8; text-align: center; } .lvd { color: #7cff9a; font-weight: 800; text-align: right; }
 .lvrow.hp .lvn { color: #8affa8; } .lvrow.mp .lvn { color: #9ad0ff; } .lvrow.atk .lvn { color: #ff9a8a; } .lvrow.mag .lvn { color: #d4b0ff; } .lvrow.def .lvn { color: #ffd88a; } .lvrow.res .lvn { color: #8adcff; }
 .gains > .lvups { padding: 0; }
+.toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 200; max-width: 92vw; width: max-content; background: rgba(16,20,70,.96); border: 2px solid #9aa0d0; border-radius: 12px; padding: 9px 14px; font-weight: 800; font-size: 14px; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.5); animation: tin .25s ease-out; transition: opacity .5s, transform .5s; }
+.toast.good { border-color: #4fdc6a; } .toast.good b { color: #7cff9a; }
+.toast.out { opacity: 0; transform: translate(-50%, -10px); }
+@keyframes tin { from { opacity: 0; transform: translate(-50%, -12px); } }
 .stickybar { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(16,20,90,0), #10145a 40%); padding-top: 10px; }
 small.keep { color: #ffe9a8; }
 #bcanvas { width: 100%; aspect-ratio: 256 / 184; display: block; image-rendering: pixelated; background: #000; touch-action: manipulation; }
@@ -1829,6 +1833,7 @@ function recruit(id) {
   const avg = Math.max(1, Math.round(allRunHeroes().reduce((a, h) => a + RUN.heroes[h].lvl, 0) / allRunHeroes().length));
   RUN.heroes[id] = makeHero(id, avg);
   if (RUN.party.length < 4) RUN.party.push(id); else RUN.bench.push(id);
+  autoEquip();
 }
 
 // ---------------- Ecos al terminar ----------------
@@ -1861,6 +1866,18 @@ function optimizeHero(id, pool) {
   });
   const st = heroStats(h); h.hp = Math.min(h.hp, st.hp); h.mp = Math.min(h.mp, st.mp);
 }
+// equipo nuevo: se pone solo si mejora a alguien. Devuelve [[héroe, pieza], ...] con lo que se equipó
+function autoEquip() {
+  if (!RUN) return [];
+  const before = {}; allRunHeroes().forEach(id => { before[id] = Object.assign({}, RUN.heroes[id].equip); });
+  if (!allRunHeroes().some(canImprove)) return [];
+  optimizeAll();
+  const out = [];
+  allRunHeroes().forEach(id => SLOTS.forEach(k => { const e = RUN.heroes[id].equip[k]; if (e && e !== before[id][k]) out.push([id, e]); }));
+  RUN.gear = RUN.gear.filter(e => EQUIP[e] && EQUIP[e].tier > 0);   // lo inicial que se quita no sirve: fuera de la bolsa
+  return out;
+}
+function gainGear(id) { RUN.gear.push(id); return autoEquip(); }
 function optimizeAll(ids) {
   const pool = RUN.gear.slice();
   (ids || allRunHeroes()).forEach(id => optimizeHero(id, pool));
@@ -1915,7 +1932,7 @@ function totalXp(h) { let t = h.xp; for (let l = 1; l < h.lvl; l++) t += xpNeed(
 function snap() {
   const o = { gold: RUN.gold, items: { ...RUN.items }, gear: RUN.gear.slice(), group: RUN.groupPassives.slice(), next: RUN.nextStatus || null, furia: !!RUN.nextFuria, heroes: {} };
   allRunHeroes().forEach(id => { const h = RUN.heroes[id], st = heroStats(h);
-    o.heroes[id] = { hp: h.hp, mp: h.mp, lvl: h.lvl, xp: h.xp, tx: totalXp(h), ko: !!h.ko, st, skills: h.skills.slice(), passives: h.passives.slice() }; });
+    o.heroes[id] = { hp: h.hp, mp: h.mp, lvl: h.lvl, xp: h.xp, tx: totalXp(h), ko: !!h.ko, st, skills: h.skills.slice(), passives: h.passives.slice(), equip: Object.assign({}, h.equip) }; });
   return o;
 }
 function diffSnap(a) {
@@ -1923,6 +1940,7 @@ function diffSnap(a) {
   const dg = RUN.gold - a.gold; if (dg) add(dg > 0, `${dg > 0 ? '+' : '−'}${Math.abs(dg)} de oro`);
   Object.keys({ ...a.items, ...RUN.items }).forEach(k => { const d = (RUN.items[k] || 0) - (a.items[k] || 0); if (d) add(d > 0, `${d > 0 ? '+' : '−'}${Math.abs(d)} ${ITEMS[k].name}`); });
   const g2 = RUN.gear.slice(); a.gear.forEach(e => { const i = g2.indexOf(e); if (i >= 0) g2.splice(i, 1); });
+  Object.values(a.heroes).forEach(b => b.equip && Object.values(b.equip).forEach(e => { const i = g2.indexOf(e); if (i >= 0) g2.splice(i, 1); }));
   g2.forEach(e => { const u = bestUseFor(e); add(true, `Equipo: ${EQUIP[e].name} (${gearDesc(e)})${u && u.gain > 0.5 ? ` · mejora para ${HEROES[u.hero].name}` : ''}`); });
   RUN.groupPassives.filter(x => !a.group.includes(x)).forEach(x => add(true, `Habilidad de grupo: ${SKILLS[x].name}`));
   allRunHeroes().forEach(id => {
@@ -1930,6 +1948,7 @@ function diffSnap(a) {
     if (!b) { add(true, `${N} se une al grupo`); return; }
     const parts = [], bad = [];
     const dx = totalXp(h) - b.tx; if (dx > 0) parts.push(`+${dx} exp.`);
+    if (b.equip) SLOTS.forEach(k => { const e = h.equip[k]; if (e && e !== b.equip[k]) parts.push(`se equipa ${EQUIP[e].name}`); });
     if (b.ko && !h.ko) parts.push('se levanta');
     if (!b.ko && h.ko) bad.push('cae KO');
     const dh = h.hp - b.hp - (h.lvl > b.lvl ? st.hp - b.st.hp : 0); if (dh > 0) parts.push(`+${dh} PV`); else if (dh < 0) bad.push(`−${-dh} PV`);
@@ -3368,10 +3387,10 @@ const UI = {
     const opts = smartGear(RUN.floor + (bonusTier || 0), 3);
     const cards = h('div', { class: 'cards' });
     opts.forEach(id => { const u = bestUseFor(id);
-      cards.append(h('div', { class: 'card', onclick: () => { Audio8.sfx('coin'); RUN.gear.push(id); saveRun(); done(); } },
+      cards.append(h('div', { class: 'card', onclick: () => { Audio8.sfx('coin'); UI.equipToast(gainGear(id), id); saveRun(); done(); } },
         eqIconBox(id), h('div', { class: 'c-name' }, EQUIP[id].name), h('div', { class: 'tg' }, gearSub(id)),
         h('div', { class: 'chips2' }, ...gearChips(id)), gearNote(id))); });
-    el.append(win(title || 'Elige una pieza', h('p', {}, 'Se guarda en vuestra bolsa. Puedes equiparla desde Grupo (u Optimizar).'), cards, btn('Saltar', () => done(), 'ghost')));
+    el.append(win(title || 'Elige una pieza', h('p', {}, 'Si mejora a alguien, se la pone solo. Si no, va a la bolsa.'), cards, btn('Saltar', () => done(), 'ghost')));
   },
   nextFloor() {
     RUN.floor++; RUN.stats.floorReached = RUN.floor;
@@ -3403,6 +3422,15 @@ const UI = {
       h('div', { class: 'row' }, btn('Taller', () => UI.taller(), 'gold'), btn('Título', () => UI.title()))));
   },
 
+  // aviso flotante cuando algo se equipa solo
+  equipToast(changes, id) {
+    let txt;
+    if (changes && changes.length) txt = changes.map(([hid, e]) => `${HEROES[hid].name} se equipa ${EQUIP[e].name}`).join(' · ');
+    else if (id) txt = `${EQUIP[id].name} va a la bolsa (ahora no mejora a nadie)`;
+    if (!txt) return;
+    const t = h('div', { class: 'toast' + (changes && changes.length ? ' good' : '') }, changes && changes.length ? h('b', {}, '▲ ') : null, txt);
+    document.body.append(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3200);
+  },
   // ---------------- casillas ----------------
   shop(n, tab) {
     if (!n.stock) {
@@ -3421,9 +3449,9 @@ const UI = {
       list.append(entry({ iconEl: itIconBox(id), name: I.name, desc: I.desc, sub: RUN.items[id] ? `Llevas ${RUN.items[id]}` : null, price: I.price, cant: RUN.gold < I.price, onBuy: () => buy(I.price, () => addItem(id)) })); });
     if (tab === 'gear') { S.gear.forEach((id, i) => { if (!id) return; const E = EQUIP[id];
         list.append(entry({ iconEl: eqIconBox(id), name: E.name, sub: gearSub(id), chips: gearChips(id), note: gearNote(id),
-          price: E.price, cant: RUN.gold < E.price, onBuy: () => buy(E.price, () => { RUN.gear.push(id); S.gear[i] = null; }) })); });
+          price: E.price, cant: RUN.gold < E.price, onBuy: () => buy(E.price, () => { UI.equipToast(gainGear(id), id); S.gear[i] = null; }) })); });
       if (!S.gear.some(Boolean)) list.append(h('p', { class: 'hint' }, 'Ya no queda equipo.'));
-      list.append(h('p', { class: 'hint' }, 'Lo que compres va a la bolsa: póntelo en «Grupo y equipo» o con Optimizar.')); }
+      list.append(h('p', { class: 'hint' }, 'Si lo que compras mejora a alguien, se lo pone solo. Si no, va a la bolsa.')); }
     if (tab === 'skills') { S.skills.forEach((o, i) => { if (!o) return; const K = SKILLS[o.skill];
         list.append(entry({ iconEl: K.type === 'passive' ? h('div', { class: 'ic icimg' }, pxIcon('sk_' + o.skill, 42)) : faceIcon(o.hero), name: K.name,
           sub: `${o.hero === 'grupo' ? 'Todo el grupo' : HEROES[o.hero].name} · ${K.type === 'passive' ? 'Pasiva' : `Activa · ${K.mp} PM`}`, desc: K.desc,
@@ -3457,7 +3485,7 @@ const UI = {
   chest() {
     const b = snap(); const r = Math.random(); let story;
     const g = smartGear(RUN.floor, 1)[0];
-    if (r < 0.5 && g) { RUN.gear.push(g); story = 'Entre juguetes rotos hay una pieza de equipo en buen estado.'; }
+    if (r < 0.5 && g) { gainGear(g); story = 'Entre juguetes rotos hay una pieza de equipo en buen estado.'; }
     else if (r < 0.8) { addItem(randomItem()); addItem(randomItem()); story = 'Dentro hay provisiones bien envueltas.'; }
     else { RUN.gold += ri(70, 110) + RUN.floor * 35; story = 'El baúl está lleno de monedas.'; }
     Audio8.sfx('coin'); saveRun();
@@ -3813,7 +3841,7 @@ function applyFx(list) {
     else if (k === 'loseXpAll') allRunHeroes().forEach(id => { RUN.heroes[id].xp = Math.max(0, RUN.heroes[id].xp - a); });
     else if (k === 'item') addItem(randomItem());
     else if (k === 'maxhpRandom') { const id = pick(allRunHeroes()); const hh = RUN.heroes[id]; const st = heroStats(hh); hh.bonus.hp += Math.round(st.hp * a); const s2 = heroStats(hh); hh.hp = Math.min(hh.hp, s2.hp); }
-    else if (k === 'equipRandom') { const id = smartGear(RUN.floor + (a || 0), 1)[0] || gearForFloor(RUN.floor); RUN.gear.push(id); }
+    else if (k === 'equipRandom') { const id = smartGear(RUN.floor + (a || 0), 1)[0] || gearForFloor(RUN.floor); gainGear(id); }
     else if (k === 'statAll') allRunHeroes().forEach(id => { RUN.heroes[id].bonus[a] += b; });
     else if (k === 'itemId') { if (b > 0) addItem(a, b); else RUN.items[a] = Math.max(0, (RUN.items[a] || 0) + b); }
     else if (k === 'mpAll') allRunHeroes().forEach(id => { const hh = RUN.heroes[id], st = heroStats(hh); hh.mp = Math.max(0, Math.min(st.mp, hh.mp + Math.round(st.mp * a))); });
