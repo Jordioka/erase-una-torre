@@ -225,6 +225,46 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .detail-top > div { min-width: 0; flex: 1; }
 .detail-top p { margin: 2px 0; }
 @media (max-width: 400px) { .statgrid div { font-size: 12.5px; padding: 3px 4px; } .statgrid { gap: 3px; } }
+/* ---- elegir héroes ---- */
+.cs-slots { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+.cs-slot { width: 46px; height: 46px; border-radius: 10px; border: 2px dashed rgba(255,255,255,.35); display: grid; place-items: center; color: #8a90c8; font-weight: 800; cursor: pointer; }
+.cs-slot.full { border: 2px solid var(--gold); } .cs-slot.bench { border-color: rgba(150,170,255,.35); } .cs-slot.full.bench { border: 2px solid #9ab0ff; }
+.cs-slot .ic-face { width: 42px !important; height: 42px !important; border: 0; }
+.cs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cs-tile { position: relative; font: inherit; color: #fff; background: rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.18); border-radius: 10px; padding: 4px 2px 3px; display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 0; }
+.cs-tile img { height: 52px; width: auto; image-rendering: pixelated; object-fit: contain; }
+.cs-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cs-tile.focus { border-color: #9ab0ff; background: rgba(90,110,255,.18); }
+.cs-tile.picked { border-color: var(--gold); background: rgba(255,210,90,.16); }
+.cs-tile.locked img { filter: grayscale(1) brightness(.45); } .cs-tile.locked .cs-name { opacity: .55; }
+.cs-n { position: absolute; top: 2px; left: 3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: #201400; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.cs-n:empty { display: none; }
+.cs-rank { position: absolute; top: 2px; right: 4px; font-size: 11px; color: var(--gold); font-weight: 800; }
+.cs-lockic { position: absolute; top: 2px; right: 3px; font-size: 12px; }
+.cs-info { margin-top: 10px; background: rgba(0,0,0,.25); border-radius: 10px; padding: 8px 10px; }
+.cs-ihead { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; } .cs-ihead img { height: 64px; width: auto; flex: none; }
+.cs-info .hc-name { font-size: 17px; } .cs-info .facts { margin-top: 3px; }
+/* ---- menús más compactos ---- */
+.screen { padding: 6px; }
+.win { padding: 8px 10px; margin: 6px 0; }
+.vimg { aspect-ratio: 3 / 1; object-fit: cover; object-position: center 60%; width: calc(100% + 20px); margin: -8px -10px 6px; }
+.story { font-size: 14px; margin: 4px 0 6px; line-height: 1.3; }
+.hint { font-size: 13px; margin: 2px 0 6px; opacity: .85; }
+.sub { margin-top: 8px; }
+.ent { grid-template-columns: 40px minmax(0, 1fr) auto; padding: 7px 8px; gap: 8px; border-radius: 10px; }
+.ent .ic, .ent .ic.icimg { width: 40px; height: 40px; border-radius: 10px; }
+.ent .pxi { width: 34px !important; height: 34px !important; }
+.ent .nm { font-size: 15px; } .ds { font-size: 13px; margin-top: 1px; } .tg { font-size: 12px; margin-top: 1px; }
+.chips2 { margin-top: 3px; } .nt { margin-top: 3px; font-size: 12px; }
+.price { min-width: 64px; padding: 8px 8px; font-size: 15px; }
+.elist { gap: 6px; margin: 6px 0; }
+.tabs { margin: 6px 0 2px; } .tab { padding: 7px 2px; font-size: 13.5px; }
+.card { padding: 8px; } .cards { gap: 6px; }
+.btn { padding: 8px 12px; min-height: 42px; }
+.shoprow { padding: 5px 2px; }
+.pcard { padding: 5px; }
+#s-info .win > .row:last-child, #s-info .win > .btn:last-child, #s-info .win > button:last-child { margin: 6px -10px -8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+#s-info .win > .btn:last-child, #s-info .win > button:last-child { width: calc(100% + 20px); }
 .stickybar { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(16,20,90,0), #10145a 40%); padding-top: 10px; }
 small.keep { color: #ffe9a8; }
 #bcanvas { width: 100%; aspect-ratio: 256 / 184; display: block; image-rendering: pixelated; background: #000; touch-action: manipulation; }
@@ -2977,28 +3017,50 @@ const UI = {
   choose() {
     show('s-info'); const el = $('#s-info'); el.innerHTML = '';
     const max = Math.min(startSlots(), META.unlocked.length);
-    const sel = [];
-    const grid = h('div', { class: 'hero-grid' });
+    const sel = []; let focus = META.unlocked[0];
+    const slots = h('div', { class: 'cs-slots' });
+    const grid = h('div', { class: 'cs-grid' });
+    const info = h('div', { class: 'cs-info' });
     const go = h('button', { class: 'btn gold', onclick: () => { if (!sel.length) return; Audio8.sfx('ok'); newRun(sel.slice()); UI.floorIntro(); } });
+    const tiles = {};
+    const renderInfo = () => {
+      const id = focus, H = HEROES[id], ok = META.unlocked.includes(id), r = rankOf(id), keep = ok ? legacyPreview(id) : [];
+      info.innerHTML = '';
+      info.append(...[
+        h('div', { class: 'cs-ihead' }, spriteImg('h_' + id, 1),
+          h('div', {}, h('div', { class: 'hc-name' }, H.name, r ? h('span', { class: 'rank' }, ` ★${r}`) : null), h('div', { class: 'hc-sub' }, `${H.title} · ${H.race}`), heroFacts(id))),
+        statBars(id, 1 + r),
+        h('div', { class: 'hc-desc' }, H.desc),
+        keep.length ? h('div', { class: 'hc-keep' }, 'Conserva: ' + keep.join(' · ')) : null,
+        ok ? null : h('div', { class: 'hc-lock' }, `🔒 Se compra en el Taller (${HERO_PRICE[id]} ecos)`)].filter(Boolean));
+    };
     const refresh = () => {
-      grid.querySelectorAll('.hero-card').forEach(c => { const i = sel.indexOf(c.dataset.id); c.classList.toggle('picked', i >= 0); const b = c.querySelector('.hc-pick'); if (b) b.textContent = i >= 0 ? (i < 4 ? `✔ ${i + 1}` : '✔ banquillo') : ''; });
-      go.textContent = sel.length ? `Empezar (${sel.length}/${max})` : 'Elige al menos uno'; go.disabled = !sel.length;
+      slots.innerHTML = '';
+      for (let i = 0; i < max; i++) {
+        const id = sel[i];
+        slots.append(h('div', { class: 'cs-slot' + (id ? ' full' : '') + (i >= 4 ? ' bench' : ''), onclick: () => { if (id) { sel.splice(i, 1); Audio8.sfx('cancel'); refresh(); } } },
+          id ? faceIcon(id) : h('span', {}, i < 4 ? i + 1 : 'B')));
+      }
+      HERO_ORDER.forEach(id => { const t = tiles[id], i = sel.indexOf(id); t.classList.toggle('picked', i >= 0); t.classList.toggle('focus', id === focus); t.querySelector('.cs-n').textContent = i >= 0 ? i + 1 : ''; });
+      go.textContent = sel.length ? `Empezar · ${sel.length}/${max}` : 'Elige a alguien'; go.disabled = !sel.length;
+      renderInfo();
     };
     HERO_ORDER.forEach(id => {
-      const H = HEROES[id]; const ok = META.unlocked.includes(id); const r = rankOf(id); const keep = ok ? legacyPreview(id) : [];
-      grid.append(h('div', { class: 'hero-card ' + (ok ? '' : 'locked'), 'data-id': id, onclick: () => {
-          if (!ok) return; Audio8.sfx('menu');
-          if (max === 1) { sel.length = 0; sel.push(id); Audio8.sfx('ok'); newRun(sel.slice()); UI.floorIntro(); return; }
-          const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < max) sel.push(id); refresh(); } },
-        h('div', { class: 'hc-left' }, spriteImg('h_' + id, 2), h('div', { class: 'hc-pick' })),
-        h('div', { class: 'hc-right' }, h('div', { class: 'hc-name' }, H.name, r ? h('span', { class: 'rank' }, ` ★${r}`) : null), h('div', { class: 'hc-sub' }, `${H.title} · ${H.race}`),
-          statBars(id, 1 + r), heroFacts(id),
-          keep.length ? h('div', { class: 'hc-keep' }, 'Conserva: ' + keep.join(' · ')) : null,
-          ok ? h('div', { class: 'hc-desc' }, H.desc) : h('div', { class: 'hc-lock' }, `🔒 Se compra en el Taller (${HERO_PRICE[id]} ecos)`))));
+      const ok = META.unlocked.includes(id), r = rankOf(id);
+      tiles[id] = h('button', { class: 'cs-tile' + (ok ? '' : ' locked'), onclick: () => {
+          Audio8.sfx('menu');
+          if (!ok) { focus = id; refresh(); return; }
+          const i = sel.indexOf(id);
+          if (i >= 0 && focus === id) sel.splice(i, 1);
+          else if (i < 0) { if (max === 1) sel.length = 0; if (sel.length < max) sel.push(id); }
+          focus = id; refresh(); } },
+        spriteImg('h_' + id, 1), h('span', { class: 'cs-name' }, HEROES[id].name.replace('Sor ', '').replace('Don ', '').replace('Maese ', '')),
+        r ? h('span', { class: 'cs-rank' }, '★' + r) : null, ok ? null : h('span', { class: 'cs-lockic' }, '🔒'), h('span', { class: 'cs-n' }));
+      grid.append(tiles[id]);
     });
-    const title = max > 1 ? `Elige tu grupo · hasta ${max} héroes` : 'Elige con quién empiezas';
-    const note = max > 1 ? h('p', { class: 'story' }, 'Toca para elegir. Los cuatro primeros luchan; el resto espera en el banquillo.') : null;
-    el.append(win(title, note, grid, max > 1 ? h('div', { class: 'row stickybar' }, btn('Volver', () => UI.title(), 'ghost'), go) : btn('Volver', () => UI.title(), 'ghost')));
+    const hint = max > 1 ? `Elige hasta ${max}. Los 4 primeros luchan, el resto va al banquillo. Toca un hueco para quitarlo.` : 'Elige con quién empiezas. En el Taller (Compañía) podrás empezar con más.';
+    el.append(win(max > 1 ? 'Tu grupo' : 'Elige héroe', h('p', { class: 'hint' }, hint), slots, grid, info,
+      h('div', { class: 'row' }, btn('Volver', () => UI.title(), 'ghost'), go)));
     refresh();
   },
   floorIntro() {
@@ -3670,7 +3732,7 @@ function gearNote(id) {
   return h('div', { class: 'nt no' }, u ? 'Ahora no mejora a nadie' : 'Nadie del grupo puede usarlo');
 }
 function itemGlyph(I) { return I.revive ? ['❂', 'gold'] : I.heal ? ['✚', 'green'] : I.mp ? ['✦', 'blue'] : I.cleanse ? ['✿', 'teal'] : I.dmg ? ['✹', 'orange'] : ['◆', '']; }
-function faceIcon(id) { const d = h('div', { class: 'pface ic-face' }); setTimeout(() => UI.face(d, id, 42, 2.3), 0); return d; }
+function faceIcon(id) { const d = h('div', { class: 'pface ic-face' }); UI.face(d, id, 42, 2.3); return d; }
 // una ficha: icono · nombre + datos · botón
 function entry(o) {
   return h('div', { class: 'ent' + (o.sold ? ' sold' : '') + (o.onTap ? ' tap' : ''), onclick: o.onTap || null },
