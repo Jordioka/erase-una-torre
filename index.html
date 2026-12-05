@@ -413,6 +413,20 @@ small.keep { color: #ffe9a8; }
 .dl-heroes { display: flex; justify-content: center; gap: 18px; margin: 6px 0; } .dl-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .dl-hero img { height: 72px; width: auto; image-rendering: pixelated; }
 .share-img { display: block; width: 72%; margin: 8px auto; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.6); image-rendering: auto; }
+
+/* ---------- portada: todo cabe en una pantalla, sin scroll ---------- */
+#s-title.on { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; padding: 0 8px calc(6px + env(safe-area-inset-bottom)); }
+#s-title .title-stage { flex: 1 1 auto; min-height: 120px; margin: 0 -8px; overflow: hidden; }
+#s-title .t-cv { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 78%; }
+#s-title .m-menu { flex: none; gap: 6px; margin: 6px 2px 0; }
+#s-title .m-banner { min-height: 0; padding: 7px 24px 7px 16px; } #s-title .m-banner b { font-size: 18px; } #s-title .m-banner small { font-size: 11.5px; }
+#s-title .m-tiles { gap: 6px; margin-top: 2px; } #s-title .m-tile { padding: 7px 3px 6px; gap: 1px; }
+#s-title .m-ic { width: 46px; height: 46px; } #s-title .m-ic .pxi { width: 34px !important; height: 34px !important; }
+#s-title .m-lb { font-size: 14px; } #s-title .m-sub { font-size: 10.5px; }
+#s-title .m-medals { margin-top: 2px; gap: 18px; } #s-title .m-medal .pxi { width: 24px; height: 24px; padding: 7px; } #s-title .m-medal { font-size: 11px; }
+#s-title .foot { flex: none; margin-top: 2px; font-size: 11px; }
+@media (max-height: 700px) { #s-title .m-sub, #s-title .foot { display: none; } #s-title .m-banner small { display: none; } #s-title .m-medal span { display: none; } }
+@media (max-height: 600px) { #s-title .m-medals { display: none; } }
 </style>
 </head>
 <body>
