@@ -1159,9 +1159,59 @@ const Audio8 = (() => {
           m: 'C5 - - - A4 - C5 - D5 - - - B4 - G4 - E5 - - - B4 - G4 - A4 - - - E4 - - - F4 - A4 - C5 - F5 - D5 - B4 - G4 - D5 - G#4 - - - B4 - - - E5 - - - - - . .' },
       ] },
   };
-  // pisos: misma alma, tonalidad y pulso propios
-  const FLOOR_MAP = [['mapa', 0, 100], ['mapa', 2, 104], ['mapa', -2, 96], ['mapa', -5, 108], ['titulo', -3, 76], ['titulo', 1, 70], ['mapa', -7, 84], ['mapa', -4, 90], ['titulo', -6, 66], ['titulo', 5, 62]];
-  FLOOR_MAP.forEach(([b, tr, bpm], i) => { SONGS['piso' + (i + 1)] = Object.assign({}, SONGS[b], { tr, bpm }); });
+  // ---- un tema propio para cada piso ----
+  Object.assign(SONGS, {
+    piso1: { bpm: 108, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Miedo: la habitación de Lirio
+      { c: 'Em C G D Em C Am B', acc: 'arp', dr: 'light', in: [[L_, 0, 0.045], [S_, -12, 0.02]],
+        m: 'E5 - - B4 E5 F#5 G5 - E5 - - - C5 - - - D5 - - B4 D5 E5 F#5 - A5 - - - F#5 - D5 - E5 - - B4 E5 F#5 G5 - A5 - G5 - E5 - C5 - C6 - B5 - A5 - E5 - F#5 - - - D#5 - B4 -' },
+      { c: 'C D Bm Em C D B B', acc: 'march', dr: 'march', in: [[B_, 0, 0.055], [S_, 0, 0.035]],
+        m: 'G5 - - E5 G5 - C6 - A5 - - F#5 A5 - D6 - B5 - A5 - F#5 - D5 - E5 - - - - - B4 - G5 - - E5 G5 - C6 - D6 - C6 - A5 - F#5 - D#6 - - - B5 - F#5 - B5 - - - - - . .' } ] },
+    piso2: { bpm: 152, beats: 3, loop: 0, order: [0, 1, 0, 1], sec: [   // Vergüenza: el salón de baile
+      { c: 'Gm Cm D Gm Eb Cm D D', acc: 'waltz', dr: 'waltz', in: [[S_, 0, 0.05], [L_, 12, 0.02]],
+        m: 'D5 - G5 - A#5 - C6 - - - G5 - F#5 - A5 - D6 - A#5 - - - G5 - G5 - A#5 - D#6 - D#6 - D6 - C6 - A5 - C6 - F#5 - D5 - - - - -' },
+      { c: 'Eb Bb Cm Gm Eb F Bb D', acc: 'waltz', dr: 'wwaltz', in: [[B_, 0, 0.05], [S_, -12, 0.03]],
+        m: 'G5 - - - D#5 G5 F5 - - - D5 F5 D#5 - G5 - C6 - A#5 - - - - - G6 - - - D#6 G6 F6 - - - C6 A5 A#5 - D6 - F6 - F#6 - - - D6 -' } ] },
+    piso3: { bpm: 132, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Envidia: el taller del sastre
+      { c: 'Am D Am D F G Am Am', acc: 'stacc', dr: 'drive', in: [[L_, 0, 0.045], [ST, 0, 0.05]],
+        m: 'A5 . C6 . E6 - D6 C6 B5 . A5 . F#5 - - - A5 . C6 . E6 - G6 E6 F#6 - - - D6 - - - C6 . A5 . F5 - A5 C6 B5 . G5 . D5 - G5 B5 A5 - - E5 A5 B5 C6 D6 E6 - - - - - . .' },
+      { c: 'F G Em Am Dm G C E', acc: 'arp', dr: 'light', in: [[S_, 0, 0.05], [H_, -12, 0.03]],
+        m: 'A5 - - - C6 - F6 - G6 - - - D6 - B5 - G5 - - - B5 - E6 - C6 - - - A5 - - - F5 - - - A5 - D6 - D6 - - - B5 - G5 - E6 - - - G6 - E6 - G#5 - - - B5 - E6 -' } ] },
+    piso4: { bpm: 140, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Ira: la fragua
+      { c: 'Dm C Bb A Dm C Bb C', acc: 'drive', dr: 'drive', in: [[B_, 0, 0.055], [H_, -12, 0.03]],
+        m: 'D5 - D5 F5 A5 - D6 - C6 - - A#5 A5 - G5 - F5 - - - D5 - F5 - E5 - - - C#5 - A4 - D5 - D5 F5 A5 - D6 - E6 - - D6 C6 - G5 - A#5 - A5 - G5 - F5 - G5 - - - E5 - C5 -' },
+      { c: 'Gm Dm Bb A Gm Dm E A', acc: 'gallop', dr: 'gallop', in: [[S_, 0, 0.05], [B_, -12, 0.035]],
+        m: 'G5 - A#5 - D6 - G6 - F6 - - - D6 - A5 - A#5 - D6 - F6 - D6 - E6 - - - C#6 - A5 - D6 - A#5 - G5 - D5 - F5 - A5 - D6 - F6 - G#5 - B5 - E6 - G#6 - A6 - - - - - . .' } ] },
+    piso5: { bpm: 92, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Pena: el pozo y la lluvia
+      { c: 'Bm G D A Bm G Em F#', acc: 'arp', dr: 'none', dyn: 1.2, in: [[S_, 0, 0.06], [L_, 12, 0.015]],
+        m: 'F#5 - - - D5 - B4 - B4 - - D5 G5 - F#5 - F#5 - - - A5 - D6 - C#6 - - - - - A5 - B5 - - - F#5 - D5 - E5 - - G5 B5 - D6 - E6 - D6 - B5 - G5 - A#5 - - - - - F#5 -' },
+      { c: 'G A F#m Bm G A F# F#', acc: 'pad', dr: 'light', in: [[C_, 0, 0.06], [S_, 12, 0.03]],
+        m: 'D6 - - - B5 - G5 - C#6 - - - A5 - E5 - A5 - - - F#5 - C#6 - B5 - - - - - F#5 - G6 - - - D6 - B5 - E6 - - - C#6 - A5 - A#5 - C#6 - F#6 - E6 - C#6 - - - - - - -' } ] },
+    piso6: { bpm: 126, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Desvelo: la torre del reloj
+      { c: 'Gm Eb Cm D Gm Eb F D', acc: 'tick', dr: 'tick', in: [[L_, 0, 0.045], [S_, -12, 0.02]],
+        m: 'G5 - A5 - A#5 - D6 - D#6 - - - D6 - A#5 - C6 - - - G5 - D#5 - F#5 - - - A5 - - - G5 - A5 - A#5 - D6 - G6 - F6 - D#6 - D6 - C6 - A5 - F5 - A5 - D6 - - - - - . .' },
+      { c: 'Cm Gm Eb D Cm Gm Ab D', acc: 'drive', dr: 'tick', in: [[B_, 0, 0.05], [S_, 0, 0.03]],
+        m: 'D#6 - - D6 C6 - G5 - A#5 - - A5 G5 - D5 - G5 - - A#5 D#6 - G6 - F#6 - - - D6 - A5 - C6 - D#6 - G6 - D#6 - D6 - A#5 - G5 - A#5 - C6 - - - D#6 - G#6 - F#6 - - - - - A5 -' } ] },
+    piso7: { bpm: 112, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Desesperanza: el jardín marchito
+      { c: 'F Dm Bb C F Am Bb C', acc: 'march', dr: 'light', in: [[L_, 0, 0.045], [H_, -12, 0.03]],
+        m: 'C5 - F5 - G5 - A5 - A5 - - G5 F5 - D5 - D5 - F5 - A#5 - D6 - C6 - - - G5 - - - C6 - A5 - F5 - A5 - E6 - - D6 C6 - A5 - D6 - C6 - A#5 - G5 - G5 - - - E5 - C5 -' },
+      { c: 'Bb C Am Dm Gm C F F', acc: 'drive', dr: 'drive', in: [[S_, 0, 0.05], [B_, 0, 0.04]],
+        m: 'D6 - - - F6 - D6 - E6 - - - G6 - E6 - C6 - - - E6 - A6 - F6 - - - D6 - A5 - A#5 - - - D6 - G6 - G6 - F6 - E6 - C6 - F6 - - - C6 - A5 - F5 - - - - - . .' } ] },
+    piso8: { bpm: 118, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Remordimiento: la oficina de cartas
+      { c: 'C#m A E G# C#m A F#m G#', acc: 'march', dr: 'march', in: [[H_, 0, 0.05], [L_, 0, 0.03]],
+        m: 'G#4 - C#5 - E5 - G#5 - A5 - - G#5 E5 - C#5 - B4 - E5 - G#5 - B5 - C6 - - - G#5 - - - C#6 - B5 - G#5 - E5 - E5 - F#5 - A5 - C#6 - A5 - G#5 - F#5 - C#5 - D#5 - - - G#5 - - -' },
+      { c: 'A B E C#m A B G# G#', acc: 'gallop', dr: 'gallop', in: [[B_, 0, 0.055], [S_, 12, 0.025]],
+        m: 'C#6 - - - E6 - C#6 - D#6 - - - F#6 - D#6 - E6 - - - B5 - G#5 - G#5 - - - E5 - C#5 - A5 - C#6 - E6 - A6 - F#6 - - - D#6 - B5 - C6 - D#6 - G#6 - F#6 - C6 - - - - - . .' } ] },
+    piso9: { bpm: 96, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [   // Olvido: el desván de los recuerdos
+      { c: 'E C#m A B E G#m A B', acc: 'box', dr: 'none', dyn: 1.5, in: [[BE, 0, 0.085], [S_, -12, 0.03]],
+        m: 'B5 - - - G#5 - E5 - G#5 - - - E5 - C#5 - C#5 - E5 - A5 - C#6 - B5 - - - F#5 - - - B5 - - - E6 - D#6 - D#6 - C#6 - B5 - G#5 - A5 - B5 - C#6 - E6 - D#6 - - - - - . .' },
+      { c: 'A B G#m C#m A B E E', acc: 'arp', dr: 'light', in: [[S_, 0, 0.05], [C_, -12, 0.035]],
+        m: 'C#6 - - - E6 - A6 - F#6 - - - D#6 - B5 - G#5 - B5 - D#6 - G#6 - E6 - - - C#6 - - - A5 - C#6 - E6 - A6 - F#6 - E6 - D#6 - B5 - E6 - - - G#5 - B5 - E6 - - - - - . .' } ] },
+    piso10: { bpm: 100, beats: 4, loop: 0, order: [0, 1, 0, 1], sec: [  // Duelo: la última velada
+      { c: 'F#m D A E F#m D Bm C#', acc: 'pad', dr: 'none', in: [[C_, 0, 0.06], [H_, -12, 0.03]],
+        m: 'C#5 - - - F#5 - A5 - A5 - - - F#5 - D5 - E5 - - - A5 - C#6 - B5 - - - G#5 - E5 - F#5 - - - C#6 - F#6 - F#6 - E6 - D6 - A5 - D6 - C#6 - B5 - F#5 - F5 - - - G#5 - C#6 -' },
+      { c: 'D E C#m F#m D E C# C#', acc: 'drive', dr: 'battle', in: [[B_, 0, 0.055], [C_, -12, 0.045], [S_, 12, 0.02]],
+        m: 'F#6 - - F#6 A6 - F#6 - E6 - - E6 G#6 - E6 - C#6 - E6 - G#6 - E6 - F#6 - - - C#6 - - - A6 - F#6 - D6 - A5 - B5 - E6 - G#6 - B6 - F6 - - - G#6 - F6 - C#6 - - - - - . .' } ] },
+  });
   for (const k in SONGS) SONGS[k].sec.forEach(sc => { if (!sc._m) { sc._c = sc.c.split(' ').map(chord); sc._m = sc.m.split(' '); } });
 
   // ---------------- secuenciador ----------------
