@@ -13,6 +13,7 @@ async function setup(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER)`).run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS arena (name TEXT PRIMARY KEY, team TEXT, power INTEGER DEFAULT 0, rating INTEGER DEFAULT 1000, wins INTEGER DEFAULT 0, losses INTEGER DEFAULT 0, defw INTEGER DEFAULT 0, defl INTEGER DEFAULT 0, day TEXT, day_rewards INTEGER DEFAULT 0, updated_at INTEGER)`).run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS arena_fights (name TEXT, opp TEXT, win INTEGER, at INTEGER)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS daily (day TEXT, name TEXT, score INTEGER, floor INTEGER, party TEXT, at INTEGER, PRIMARY KEY (day, name))`).run();
 }
 // equipo de arena: hasta 4 héroes con su equipo y habilidades (solo texto corto)
 function cleanTeam(t) {
@@ -93,6 +94,33 @@ export async function onRequest({ request, env, params }) {
       return json({ ok: true, saved_at: at });
     }
   }
+  if (route === 'stats' && request.method === 'GET') {   // solo recuentos, sin datos de nadie
+    const p = await db.prepare('SELECT COUNT(*) AS n FROM players').first();
+    const a = await db.prepare('SELECT COUNT(*) AS n FROM arena WHERE team IS NOT NULL').first();
+    const d = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE saved_at > ?').bind(now - 86400000).first();
+    return json({ ok: true, cuentas: p.n, en_arena: a.n, activas_24h: d.n });
+  }
+  // reto diario: mismo mapa para todos; se guarda la mejor puntuación de cada uno
+  if (route === 'daily/top' && request.method === 'GET') {
+    const day = new URL(request.url).searchParams.get('day') || new Date(now).toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: 'Día no válido' }, 400);
+    const rows = (await db.prepare('SELECT name, score, floor, party FROM daily WHERE day = ? ORDER BY score DESC, at ASC LIMIT 20').bind(day).all()).results || [];
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM daily WHERE day = ?').bind(day).first();
+    return json({ ok: true, day, top: rows.map(r => ({ name: r.name, score: r.score, floor: r.floor, party: r.party ? JSON.parse(r.party) : [] })), players: n.n });
+  }
+  if (route === 'daily/score' && request.method === 'POST') {
+    const me = await auth(request, db);
+    if (!me) return json({ error: 'Necesitas una cuenta para la clasificación.' }, 401);
+    const day = String(body.day || ''), today = new Date(now).toISOString().slice(0, 10), yday = new Date(now - 86400000).toISOString().slice(0, 10);
+    if (day !== today && day !== yday) return json({ error: 'Ese reto ya ha terminado.' }, 400);
+    const score = Math.max(0, Math.min(5000, Math.round(Number(body.score) || 0))), floor = Math.max(0, Math.min(11, Math.round(Number(body.floor) || 0)));
+    const party = Array.isArray(body.party) ? body.party.filter(x => typeof x === 'string' && /^[a-z]{2,12}$/.test(x)).slice(0, 4) : [];
+    const old = await db.prepare('SELECT score FROM daily WHERE day = ? AND name = ?').bind(day, me.name).first();
+    if (!old) await db.prepare('INSERT INTO daily (day, name, score, floor, party, at) VALUES (?, ?, ?, ?, ?, ?)').bind(day, me.name, score, floor, JSON.stringify(party), now).run();
+    else if (score > old.score) await db.prepare('UPDATE daily SET score = ?, floor = ?, party = ?, at = ? WHERE day = ? AND name = ?').bind(score, floor, JSON.stringify(party), now, day, me.name).run();
+    const rank = await db.prepare('SELECT COUNT(*) AS n FROM daily WHERE day = ? AND score > ?').bind(day, Math.max(score, old ? old.score : 0)).first();
+    return json({ ok: true, best: Math.max(score, old ? old.score : 0), position: rank.n + 1 });
+  }
   if (route.startsWith('arena/')) {
     const me = await auth(request, db);
     if (!me) return json({ error: 'Necesitas una cuenta para la arena.' }, 401);
@@ -109,6 +137,12 @@ export async function onRequest({ request, env, params }) {
       const rows = (await db.prepare('SELECT * FROM arena WHERE name != ? AND team IS NOT NULL ORDER BY ABS(rating - ?) LIMIT 8').bind(me.name, mine.rating).all()).results || [];
       for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
       return json({ ok: true, rivals: rows.slice(0, 3).map(pub) });
+    }
+    if (route === 'arena/player' && request.method === 'GET') {
+      const who = cleanName(new URL(request.url).searchParams.get('name'));
+      const r = await db.prepare('SELECT * FROM arena WHERE name = ? AND team IS NOT NULL').bind(who).first();
+      if (!r) return json({ error: 'Ese jugador aún no tiene equipo en la arena.' }, 404);
+      return json({ ok: true, player: pub(r) });
     }
     if (route === 'arena/ranking' && request.method === 'GET') {
       const rows = (await db.prepare('SELECT * FROM arena WHERE team IS NOT NULL ORDER BY rating DESC LIMIT 20').all()).results || [];
