@@ -11,6 +11,29 @@ async function hashPass(pass, salt) {
 async function setup(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS players (name TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, token TEXT, data TEXT, saved_at INTEGER DEFAULT 0, fails INTEGER DEFAULT 0, locked_until INTEGER DEFAULT 0, created_at INTEGER)`).run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS arena (name TEXT PRIMARY KEY, team TEXT, power INTEGER DEFAULT 0, rating INTEGER DEFAULT 1000, wins INTEGER DEFAULT 0, losses INTEGER DEFAULT 0, defw INTEGER DEFAULT 0, defl INTEGER DEFAULT 0, day TEXT, day_rewards INTEGER DEFAULT 0, updated_at INTEGER)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS arena_fights (name TEXT, opp TEXT, win INTEGER, at INTEGER)`).run();
+}
+// equipo de arena: hasta 4 héroes con su equipo y habilidades (solo texto corto)
+function cleanTeam(t) {
+  if (!Array.isArray(t) || !t.length || t.length > 4) return null;
+  const str = (v, n) => typeof v === 'string' && v.length <= n && /^[a-z0-9_]+$/.test(v);
+  const out = [];
+  for (const h of t) {
+    if (!h || !str(h.id, 20)) return null;
+    const eq = {}; for (const k of ['weapon', 'off', 'armor', 'acc']) { const v = h.equip && h.equip[k]; if (v != null) { if (!str(v, 30)) return null; eq[k] = v; } }
+    const arr = a => Array.isArray(a) && a.length <= 12 && a.every(x => str(x, 30)) ? a : null;
+    const skills = arr(h.skills || []), passives = arr(h.passives || []);
+    if (!skills || !passives) return null;
+    out.push({ id: h.id, equip: eq, skills, passives });
+  }
+  if (new Set(out.map(h => h.id)).size !== out.length) return null;
+  return out;
+}
+async function arenaRow(db, name) {
+  let r = await db.prepare('SELECT * FROM arena WHERE name = ?').bind(name).first();
+  if (!r) { await db.prepare('INSERT INTO arena (name, rating, updated_at) VALUES (?, 1000, ?)').bind(name, Date.now()).run(); r = await db.prepare('SELECT * FROM arena WHERE name = ?').bind(name).first(); }
+  return r;
 }
 const cleanName = n => String(n || '').trim().toLowerCase();
 const validName = n => /^[a-z0-9_ñáéíóúü.-]{3,20}$/.test(n);
@@ -69,6 +92,46 @@ export async function onRequest({ request, env, params }) {
       await db.prepare('UPDATE players SET data = ?, saved_at = ? WHERE name = ?').bind(data, at, me.name).run();
       return json({ ok: true, saved_at: at });
     }
+  }
+  if (route.startsWith('arena/')) {
+    const me = await auth(request, db);
+    if (!me) return json({ error: 'Necesitas una cuenta para la arena.' }, 401);
+    const mine = await arenaRow(db, me.name);
+    const pub = r => ({ name: r.name, rating: r.rating, wins: r.wins, losses: r.losses, team: r.team ? JSON.parse(r.team) : null, power: r.power });
+    if (route === 'arena/me' && request.method === 'GET') return json({ ok: true, me: pub(mine), defw: mine.defw, defl: mine.defl });
+    if (route === 'arena/team' && request.method === 'PUT') {
+      const team = cleanTeam(body.team); if (!team) return json({ error: 'Equipo no válido.' }, 400);
+      const power = Math.max(0, Math.min(99999, Math.round(Number(body.power) || 0)));
+      await db.prepare('UPDATE arena SET team = ?, power = ?, updated_at = ? WHERE name = ?').bind(JSON.stringify(team), power, now, me.name).run();
+      return json({ ok: true });
+    }
+    if (route === 'arena/rivals' && request.method === 'GET') {
+      const rows = (await db.prepare('SELECT * FROM arena WHERE name != ? AND team IS NOT NULL ORDER BY ABS(rating - ?) LIMIT 8').bind(me.name, mine.rating).all()).results || [];
+      for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
+      return json({ ok: true, rivals: rows.slice(0, 3).map(pub) });
+    }
+    if (route === 'arena/ranking' && request.method === 'GET') {
+      const rows = (await db.prepare('SELECT * FROM arena WHERE team IS NOT NULL ORDER BY rating DESC LIMIT 20').all()).results || [];
+      return json({ ok: true, ranking: rows.map(r => ({ name: r.name, rating: r.rating, wins: r.wins, losses: r.losses })) });
+    }
+    if (route === 'arena/result' && request.method === 'POST') {
+      const opp = cleanName(body.opp), win = !!body.win;
+      const o = await db.prepare('SELECT * FROM arena WHERE name = ?').bind(opp).first();
+      if (!o || opp === me.name) return json({ error: 'Rival no encontrado.' }, 404);
+      const recent = await db.prepare('SELECT COUNT(*) AS n FROM arena_fights WHERE name = ? AND opp = ? AND at > ?').bind(me.name, opp, now - 86400000).first();
+      const counts = (recent ? recent.n : 0) < 3;   // contra el mismo rival, solo 3 combates al día cuentan
+      const exp = 1 / (1 + Math.pow(10, (o.rating - mine.rating) / 400));
+      const d = counts ? Math.round(32 * ((win ? 1 : 0) - exp)) : 0;
+      const dOpp = counts ? -Math.round(d * 0.5) : 0;
+      const today = new Date(now).toISOString().slice(0, 10);
+      let rewards = mine.day === today ? mine.day_rewards : 0; let ecos = 0;
+      if (win && counts && rewards < 5) { ecos = 25; rewards++; }
+      await db.prepare('UPDATE arena SET rating = MAX(0, rating + ?), wins = wins + ?, losses = losses + ?, day = ?, day_rewards = ? WHERE name = ?').bind(d, win ? 1 : 0, win ? 0 : 1, today, rewards, me.name).run();
+      await db.prepare('UPDATE arena SET rating = MAX(0, rating + ?), defw = defw + ?, defl = defl + ? WHERE name = ?').bind(dOpp, win ? 0 : 1, win ? 1 : 0, opp).run();
+      await db.prepare('INSERT INTO arena_fights (name, opp, win, at) VALUES (?, ?, ?, ?)').bind(me.name, opp, win ? 1 : 0, now).run();
+      return json({ ok: true, delta: d, rating: Math.max(0, mine.rating + d), ecos, counted: counts, rewardsLeft: 5 - rewards });
+    }
+    return json({ error: 'No encontrado' }, 404);
   }
   if (route === 'logout' && request.method === 'POST') {
     const tok = (request.headers.get('authorization') || '').slice(7);

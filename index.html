@@ -279,6 +279,14 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .toast.good { border-color: #4fdc6a; } .toast.good b { color: #7cff9a; }
 .toast.out { opacity: 0; transform: translate(-50%, -10px); }
 @keyframes tin { from { opacity: 0; transform: translate(-50%, -12px); } }
+.ar-head { display: flex; gap: 12px; align-items: center; background: rgba(0,0,0,.25); border-radius: 10px; padding: 8px 10px; }
+.ar-rating { font-size: 28px; font-weight: 900; color: var(--gold); line-height: 1; } .ar-head small { color: #aab2ee; }
+.ar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .ar-row .btn.small { margin-left: auto; }
+.ar-faces { display: flex; gap: 4px; margin-top: 4px; } .ar-faces .ic-face { width: 34px !important; height: 34px !important; }
+.ar-rival .ic { font-size: 22px; }
+.ar-rank { display: flex; flex-direction: column; gap: 2px; } .ar-rk { display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.2); font-size: 14px; }
+.ar-rk.me { background: rgba(255,210,90,.18); color: var(--gold); }
+.ar-line { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .ar-line .ic-face { width: 38px !important; height: 38px !important; flex: none; }
 .stickybar { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(16,20,90,0), #10145a 40%); padding-top: 10px; }
 small.keep { color: #ffe9a8; }
 #bcanvas { width: 100%; aspect-ratio: 256 / 184; display: block; image-rendering: pixelated; background: #000; touch-action: manipulation; }
@@ -1582,6 +1590,38 @@ const Cloud = {
 function touchSave() { Cloud.setLocalAt(Date.now()); Cloud.queue(); }
 const upLvl = k => META.up[k] || 0;
 
+// ---------------- Arena (PvP asíncrono) ----------------
+// En la arena todos luchan a nivel 30 y sin mejoras del Taller ni rango: cuenta qué héroes llevas, su equipo y lo aprendido.
+let ARENA_MODE = false;
+const ARENA_LVL = 30;
+function arenaTeamFrom(ids) {
+  return ids.filter(id => HEROES[id] && META.unlocked.includes(id)).slice(0, 4).map(id => {
+    const L = (META.legacy || {})[id] || { equip: {}, passives: [], skills: [] };
+    return { id, equip: Object.assign({}, L.equip || {}), skills: (L.skills || []).slice(0, 4), passives: (L.passives || []).slice(0, 3) };
+  });
+}
+function arenaHero(d) {
+  const id = d.id; if (!HEROES[id]) return null;
+  const eq = START_EQUIP[id];
+  const h = { id, lvl: ARENA_LVL, xp: 0, hp: 1, mp: 1, ko: false, equip: { weapon: eq[0], off: eq[1] || null, armor: 'ropa0', acc: null },
+    skills: [HEROES[id].start], passives: [], bonus: { atk: 0, mag: 0, spd: 0, def: 0, res: 0, hp: 0 } };
+  for (const k of SLOTS) { const e = d.equip && d.equip[k]; if (e && EQUIP[e] && slotUsable(id, k) && canEquip(id, e, k)) h.equip[k] = e; }
+  (d.skills || []).forEach(k => { if (SKILLS[k] && SKILLS[k].owner === id && SKILLS[k].type !== 'passive' && !h.skills.includes(k)) h.skills.push(k); });
+  (d.passives || []).forEach(k => { if (SKILLS[k] && SKILLS[k].owner === id && SKILLS[k].type === 'passive' && !h.passives.includes(k)) h.passives.push(k); });
+  h.skills = h.skills.slice(0, 5); h.passives = h.passives.slice(0, 3);
+  return h;
+}
+function arenaPower(team) {
+  const keep = ARENA_MODE; ARENA_MODE = true;
+  try { return Math.round(team.map(arenaHero).filter(Boolean).reduce((a, h) => a + heroScore(h), 0)); } finally { ARENA_MODE = keep; }
+}
+// rivales de reserva cuando aún no hay nadie más en la arena
+const ARENA_BOTS = [
+  { name: 'Eco del farolero', rating: 900, team: [{ id: 'bruno', equip: { weapon: 'pertiga2', armor: 'ropa2' } }, { id: 'albina', equip: { weapon: 'maza2', off: 'escudo2', armor: 'ropa3' } }, { id: 'ruca', equip: { weapon: 'hacha2', armor: 'ropa2' } }] },
+  { name: 'Eco de la campana', rating: 1000, team: [{ id: 'xena', equip: { weapon: 'mandoble3', armor: 'arm_placas2' } }, { id: 'albina', equip: { weapon: 'maza3', off: 'esc_espejo2', armor: 'arm_habito3' }, skills: ['repique', 'despertar'] }, { id: 'mirra', equip: { weapon: 'baston3', armor: 'arm_tunica3' } }, { id: 'chilipi', equip: { weapon: 'arco3', armor: 'arm_cuero2', acc: 'ojo_gato' } }] },
+  { name: 'Eco del Nudo', rating: 1150, team: [{ id: 'xena', equip: { weapon: 'mandoble_filo4', armor: 'arm_placas4', acc: 'llave' }, passives: ['sangre_azul'] }, { id: 'albina', equip: { weapon: 'maza4', off: 'esc_espejo4', armor: 'arm_habito4', acc: 'medallon' }, skills: ['repique', 'despertar'], passives: ['fe_viva'] }, { id: 'mirra', equip: { weapon: 'baston_runa4', armor: 'arm_tunica4', acc: 'libro' }, passives: ['alas_polvo'] }, { id: 'velo', equip: { weapon: 'nudilleras4', off: 'nudilleras_filo4', armor: 'arm_capa4', acc: 'sombra' }, passives: ['paso_sombra'] }] },
+];
+
 // ---------------- Rango de héroe y legado (lo que se conserva entre partidas) ----------------
 const RANK_MAX = 10;
 const rankOf = id => (META.rank && META.rank[id]) || 0;
@@ -1721,11 +1761,11 @@ function heroStats(h) {
     if (groupHas('nana_rota')) s.hp *= 1.1; if (groupHas('canto_valor')) s.atk *= 1.1; if (groupHas('luz_interior')) s.mag *= 1.1;
     if (groupHas('pies_ligeros')) s.spd *= 1.08; if (groupHas('raices')) { s.def *= 1.1; s.res *= 1.1; }
   }
-  const rk = 1 + 0.05 * rankOf(h.id);
+  const rk = ARENA_MODE ? 1 : 1 + 0.05 * rankOf(h.id);
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res']) s[k] *= rk;
-  s.hp *= 1 + 0.05 * upLvl('vitalidad');
-  s.atk *= 1 + 0.03 * upLvl('fuerza'); s.mag *= 1 + 0.03 * upLvl('fuerza');
-  s.def *= 1 + 0.03 * upLvl('coraza'); s.res *= 1 + 0.03 * upLvl('coraza');
+  if (!ARENA_MODE) s.hp *= 1 + 0.05 * upLvl('vitalidad');
+  if (!ARENA_MODE) { s.atk *= 1 + 0.03 * upLvl('fuerza'); s.mag *= 1 + 0.03 * upLvl('fuerza');
+    s.def *= 1 + 0.03 * upLvl('coraza'); s.res *= 1 + 0.03 * upLvl('coraza'); }
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res']) s[k] = Math.round(s[k]);
   s.spd = Math.round(s.spd * 10) / 10;
   return s;
@@ -2065,7 +2105,7 @@ function scaleEnemy(base, floor, kind) {
 function startBattle(enc, onEnd) {
   const floor = Math.min(RUN.floor, FLOORS.length - 1);
   const allies = RUN.party.map((id, i) => makeAllyUnit(id, i));
-  const enemies = enc.enemies.map(([eid, spr], i) => {
+  const enemies = enc.kind === 'arena' ? enc.foes.map((h, i) => arenaFoeUnit(h, i)) : enc.enemies.map(([eid, spr], i) => {
     const E = ENEMIES[eid]; const s = scaleEnemy(E, E.final ? FLOORS.length - 1 : floor, enc.kind);
     if (floor === 0 && RUN.party.length === 1 && enc.kind !== 'boss') { s.atk *= 0.7; s.hp = Math.round(s.hp * 0.8); }
     if (enc.kind === 'elite') { s.hp = Math.round(s.hp * 1.35); s.atk *= 1.18; s.mag *= 1.18; s.def *= 1.15; }
@@ -2077,6 +2117,7 @@ function startBattle(enc, onEnd) {
   if (enc.kind === 'final') { enemies[0].x = 90; enemies[0].y = 196; }
   else if (enc.kind === 'boss') { enemies[0].x = 76; enemies[0].y = 178; }
   else if (enc.kind === 'mini') { enemies[0].x = 78; enemies[0].y = 170; enemies.slice(1).forEach((e, i) => { e.x = [146, 30][i]; e.y = [118, 128][i]; }); }
+  else if (enc.kind === 'arena') enemies.forEach((e, i) => { e.x = BW - ALLY_SLOTS[i].x; e.y = ALLY_SLOTS[i].y; });
   else enemies.forEach((e, i) => { e.x = ENEMY_SLOTS[i].x; e.y = ENEMY_SLOTS[i].y; });
   // nombres repetidos -> A, B, C
   const count = {}; enemies.forEach(e => count[e.name] = (count[e.name] || 0) + 1);
@@ -2091,16 +2132,24 @@ function startBattle(enc, onEnd) {
     if (hasPassive(a.h, 'cuerda_extra')) a.atb = Math.max(a.atb, 50);
     if (RUN.nextFuria) addStatus(a, 'furia', 20);
   });
+  if (enc.kind === 'arena') { const foeAlba = enemies.some(e => hasPassive(e.h, 'toque_alba')); enemies.forEach(e => { if (foeAlba) addStatus(e, 'regen', 20); if (hasPassive(e.h, 'cuerda_extra')) e.atb = Math.max(e.atb, 50); }); B.arena = true; }
   RUN.nextFuria = false;
   if (RUN.nextStatus) { allies.forEach(a => addStatus(a, RUN.nextStatus, 10)); RUN.nextStatus = null; }
   UI.showBattle();
   const bossSong = enc.kind === 'boss' ? 'b_' + FLOORS[floor].boss[0] : null;
-  Audio8.play(enc.kind === 'final' ? 'final' : (bossSong && Audio8.has(bossSong)) ? bossSong : (enc.kind === 'boss' || enc.kind === 'mini' || enc.kind === 'elite') ? 'jefe' : 'combate', true);
+  Audio8.play(enc.kind === 'arena' ? 'b_dama' : enc.kind === 'final' ? 'final' : (bossSong && Audio8.has(bossSong)) ? bossSong : (enc.kind === 'boss' || enc.kind === 'mini' || enc.kind === 'elite') ? 'jefe' : 'combate', true);
   if (enc.kind === 'mini') say(`¡${enemies[0].name}!`, 2);
+  if (enc.kind === 'arena') say(`Arena · contra ${enc.rival}`, 2.2);
   if (enc.kind === 'boss' || enc.kind === 'final') say(enemies[0].E.emotion === 'Todas' ? '¡El Nudo!' : `${enemies[0].name} · ${enemies[0].E.emotion}`, 2.2);
   requestAnimationFrame(loop);
 }
 
+// héroe rival de la arena: un enemigo que usa la misma lógica que nuestros héroes
+function arenaFoeUnit(h, i) {
+  const s = heroStats(h);
+  return { side: 'enemy', id: h.id, h, name: HEROES[h.id].name, sprite: 'h_' + h.id, flip: true, s, hp: s.hp, maxhp: s.hp, mp: s.mp, maxmp: s.mp,
+    atb: rnd(30, 60), status: {}, alive: true, flash: 0, off: 0, dot: 0, rage: 0, slot: i, E: { name: HEROES[h.id].name, hero: true, weak: [], skills: [], xp: 0, gold: 0 } };
+}
 function makeAllyUnit(id, slot) {
   const h = RUN.heroes[id]; const s = heroStats(h);
   return { side: 'ally', id, h, name: HEROES[id].name, sprite: 'h_' + id, s, hp: h.ko ? 0 : Math.min(h.hp, s.hp), maxhp: s.hp, mp: Math.min(h.mp, s.mp), maxmp: s.mp,
@@ -2111,7 +2160,7 @@ function makeAllyUnit(id, slot) {
 const DUR = { buff: 22, bad: 12 };
 function addStatus(u, st, dur) {
   if (!u.alive) return false;
-  if (u.side === 'ally' && u.s.immune.includes(st)) return false;
+  if (u.s.immune && u.s.immune.includes(st)) return false;
   if (u.E && u.E.boss && ['sueno', 'aturdido'].includes(st) && Math.random() < 0.6) return false;
   u.status[st] = dur || (STATUS[st].bad ? DUR.bad : DUR.buff);
   if (st === 'aturdido') { u.atb = 0; u.status[st] = 0.1; }
@@ -2135,13 +2184,13 @@ function calcDamage(src, dst, sk, isMag) {
   if (sk.pierce) D *= 0.25;
   let dmg = A * (sk.power || 1) * 4 * 50 / (50 + D * 2.2) * rnd(0.9, 1.1);
   if (sk.elem && dst.E && dst.E.weak.includes(sk.elem)) dmg *= 1.5;
-  if (src.side === 'ally') {
+  if (src.h) {
     if (hasPassive(src.h, 'llama_guia') && has(dst, 'ceguera')) dmg *= 1.3;
     if (hasPassive(src.h, 'atraccion') && sk.elem === 'fuego') dmg *= 1.35;
   }
-  if (dst.side === 'ally' && hasPassive(dst.h, 'relleno')) dmg *= 0.8;
+  if (dst.h && hasPassive(dst.h, 'relleno')) dmg *= 0.8;
   if (dst.guard) dmg *= 0.75;
-  if (src.side === 'enemy') dmg *= 0.72;
+  if (src.side === 'enemy' && !src.h) dmg *= 0.72;
   let crit = false;
   if (!isMag && Math.random() < (src.s.crit || 0.05) + (sk.crit || 0)) { dmg *= 1.8; crit = true; }
   return { dmg: Math.max(1, Math.round(dmg)), crit, weak: !!(sk.elem && dst.E && dst.E.weak.includes(sk.elem)) };
@@ -2259,7 +2308,7 @@ function execute(a) {
   if (sk.kind === 'heal') {
     targets.forEach(t => {
       let amt = sk.pct ? t.maxhp * sk.pct : u.s.mag * mult(u, 'mag') * (sk.power || 1) * 3.4 * rnd(0.95, 1.05);
-      if (u.side === 'ally' && hasPassive(u.h, 'fe_viva')) amt *= 1.3;
+      if (u.h && hasPassive(u.h, 'fe_viva')) amt *= 1.3;
       amt = Math.round(amt); t.hp = Math.min(t.maxhp, t.hp + amt); num(t, amt, '#7cff9a'); fx('heal', t);
       if (sk.cleanse) cleanse(t);
     });
@@ -2306,7 +2355,7 @@ function execute(a) {
       if (sk.steal && t.alive) stealBuffs(u, t);
       if (sk.status && t.alive && Math.random() < sk.status[1]) { if (addStatus(t, sk.status[0])) num(t, STATUS[sk.status[0]].name, '#c8b0ff'); }
       // contraataques
-      if (t.alive && t.side === 'ally' && !isMag && u.alive && !a.counter) {
+      if (t.alive && t.h && !isMag && u.alive && !a.counter) {
         const c = (hasPassive(t.h, 'mal_genio') ? 0.3 : 0) + (hasPassive(t.h, 'riposte') ? 0.35 : 0);
         if (Math.random() < c) B.queue.unshift({ actor: t, kind: 'attack', targets: [u], counter: true, label: 'Contraataque' });
       }
@@ -2315,16 +2364,17 @@ function execute(a) {
 }
 // ---------------- combate automático ----------------
 function autoChoose(u) {
-  const foes = aliveOf('enemy'), mates = aliveOf('ally'); if (!foes.length) return null;
+  const foes = aliveOf(opp(u)), mates = aliveOf(u.side); if (!foes.length) return null;
+  const useItems = u.side === 'ally' && !B.arena;
   const silenced = has(u, 'silencio');
   const sks = silenced ? [] : u.h.skills.map(k => [k, SKILLS[k]]).filter(([k, S]) => S && S.type !== 'passive' && (S.mp || 0) <= u.mp);
   const A = (k, S, targets) => ({ actor: u, kind: 'skill', skill: S, skId: k, targets });
   const I = (id, targets) => ({ actor: u, kind: 'item', item: id, targets });
   // 1) levantar a un caído
-  const ko = B.allies.filter(a => !a.alive);
+  const ko = (u.side === 'ally' ? B.allies : B.enemies).filter(a => !a.alive);
   if (ko.length) {
     const rv = sks.find(([k, S]) => S.kind === 'revive'); if (rv) return A(rv[0], rv[1], [ko[0]]);
-    if (RUN.items.fenix && mates.length <= 2) return I('fenix', [ko[0]]);
+    if (useItems && RUN.items.fenix && mates.length <= 2) return I('fenix', [ko[0]]);
   }
   // 2) curar
   const hurt = mates.slice().sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp);
@@ -2334,9 +2384,9 @@ function autoChoose(u) {
   if (lowP < 0.45) {
     const one = heals.find(([k, S]) => S.target === 'ally') || heals.find(([k, S]) => S.target === 'allies');
     if (one) return A(one[0], one[1], one[1].target === 'allies' ? mates : [low]);
-    if (lowP < 0.3) { const it = ['hipocion', 'pocion'].find(i => RUN.items[i]); if (it) return I(it, [low]); }
+    if (lowP < 0.3 && useItems) { const it = ['hipocion', 'pocion'].find(i => RUN.items[i]); if (it) return I(it, [low]); }
   }
-  if (u.mp < u.maxmp * 0.12 && RUN.items.eter && u.maxmp >= 30) return I('eter', [u]);
+  if (useItems && u.mp < u.maxmp * 0.12 && RUN.items.eter && u.maxmp >= 30) return I('eter', [u]);
   // 3) un refuerzo al principio del combate
   u.autoUsed = u.autoUsed || {};
   const buff = sks.find(([k, S]) => S.kind === 'buff' && !u.autoUsed[k] && (S.target === 'allies' || S.target === 'ally' || S.target === 'self'));
@@ -2363,7 +2413,7 @@ function autoChoose(u) {
 }
 
 function attackSkill(u) {
-  if (u.side === 'enemy') return ESKILLS.golpe;
+  if (!u.h) return ESKILLS.golpe;
   const H = HEROES[u.id];
   if (H.hands === 'dual') return { name: 'Ataque', target: 'enemy', kind: 'phys', power: 0.62, hits: 2 };
   if (H.wtype.includes('arco')) return { name: 'Disparo', target: 'enemy', kind: 'phys', power: 1.0, fx: 'pierce' };
@@ -2441,7 +2491,7 @@ function animInfo(a) {
   if (a.kind === 'defend' || a.kind === 'swap') return { style: 'self', fx: 'buff' };
   if (a.kind === 'item') { const it = ITEMS[a.item] || {}; return { style: 'toss', fx: it.dmg ? 'fire' : 'heal' }; }
   const sk = a.kind === 'attack' ? attackSkill(u) : a.skill; if (!sk) return { style: 'self', fx: 'buff' };
-  const bow = u.side === 'ally' && HEROES[u.id].wtype.includes('arco');
+  const bow = !!u.h && HEROES[u.id].wtype.includes('arco');
   if (sk.kind === 'heal' || sk.kind === 'revive') return { style: sk.target === 'self' ? 'self' : 'cast', fx: 'heal' };
   if (sk.kind === 'buff') return { style: (sk.target === 'self' || sk.target === 'allies') ? 'self' : 'cast', fx: sk.fx || 'buff' };
   if (['roar', 'bell', 'eyes', 'quake', 'rain', 'laugh', 'blush'].includes(sk.fx) && (sk.target === 'enemies' || sk.target === 'allies')) return { style: 'self', fx: sk.fx };
@@ -2543,19 +2593,19 @@ function update(dt) {
       if (u.dot >= 3) {
         u.dot = 0;
         if (has(u, 'veneno') || has(u, 'quemadura')) { const d = Math.max(1, Math.round(u.maxhp * (u.E && u.E.boss ? 0.025 : 0.06))); dealDamage(u, d, '#c080ff'); if (!u.alive) continue; }
-        const regen = has(u, 'regen') || (u.side === 'ally' && hasPassive(u.h, 'escamas'));
+        const regen = has(u, 'regen') || (u.h && hasPassive(u.h, 'escamas'));
         if (regen && u.hp < u.maxhp) { const h = Math.round(u.maxhp * 0.05); u.hp = Math.min(u.maxhp, u.hp + h); num(u, h, '#7cff9a'); }
       }
       if (u.queued || u.ready) continue;
       if (has(u, 'sueno')) continue;
-      let rate = (u.s.spd + 12) * (u.side === 'enemy' ? 0.72 : 1.25);
+      let rate = (u.s.spd + 12) * (u.side === 'enemy' && !u.h ? 0.72 : 1.25);
       if (u.side === 'enemy' && u.E.boss) rate *= 0.9;
       if (has(u, 'prisa')) rate *= 1.5; if (has(u, 'lento')) rate *= 0.5; if (has(u, 'terror')) rate *= 0.65;
       u.atb = Math.min(100, u.atb + rate * dt);
       if (u.atb >= 100) {
         u.guard = false;
         if (u.side === 'ally') u.ready = true;
-        else { const a = enemyChoose(u); if (a) queueAction(a); }
+        else { const a = u.h ? autoChoose(u) : enemyChoose(u); if (a) queueAction(a); }
       }
     }
   }
@@ -2601,7 +2651,7 @@ function checkEnd() {
   if (!aliveOf('enemy').length) { B.over = true; B.result = 'win'; setTimeout(() => endBattle(), 900); return; }
   if (!aliveOf('ally').length) {
     // ¿quedan héroes vivos en el banquillo?
-    const benchAlive = RUN.bench.filter(id => !RUN.heroes[id].ko && RUN.heroes[id].hp > 0);
+    const benchAlive = B.arena ? [] : RUN.bench.filter(id => !RUN.heroes[id].ko && RUN.heroes[id].hp > 0);
     if (benchAlive.length) {
       B.allies.forEach(syncUnit);
       const incoming = benchAlive.slice(0, 4);
@@ -2618,6 +2668,10 @@ function checkEnd() {
 function closeMenus() { B.ui = 'idle'; B.actor = null; UI.hideBattleMenus(); }
 
 function endBattle() {
+  if (B.arena) {   // la arena no toca la partida: ni experiencia, ni oro, ni guardado
+    const win = B.result === 'win'; Audio8.sfx(win ? 'victory' : 'defeat');
+    const cb = B.onEnd, enc = B.enc; B.done = true; B = null; cb({ win }, enc); return;
+  }
   B.allies.forEach(u => { u.guard = false; syncUnit(u); });
   const win = B.result === 'win';
   const res = { win, xp: 0, gold: B.gold, log: [], drops: [] };
@@ -2699,8 +2753,14 @@ function tinted(key, im, col) {
   t.drawImage(im, 0, 0); t.globalCompositeOperation = 'source-atop'; t.fillStyle = col; t.fillRect(0, 0, c.width, c.height);
   return (TINT[k] = c);
 }
+const FLIP = {};
+function flipped(key) {
+  if (FLIP[key]) return FLIP[key]; const im = IMG[key]; if (!im) return null;
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d');
+  x.translate(im.width, 0); x.scale(-1, 1); x.drawImage(im, 0, 0); return (FLIP[key] = c);
+}
 function drawUnit(g, u) {
-  const im = IMG[u.sprite]; if (!im) return;
+  const im = u.flip ? flipped(u.sprite) : IMG[u.sprite]; if (!im) return;
   const w = im.width, h = im.height;
   const kbx = u.kb > 0 ? (u.side === 'ally' ? 1 : -1) * Math.sin(u.kb / 0.22 * Math.PI) * 4 : 0;
   let x = Math.round(u.x - w / 2 + (u.off || 0) + kbx), y = Math.round(u.y - h + (u.offy || 0));
@@ -2994,7 +3054,8 @@ const UI = {
       h('div', { class: 'menu-col' },
         saved && !saved.finished ? btn('Continuar partida', () => UI.resume(), 'gold') : null,
         btn('Nueva partida', () => { if (saved && !saved.finished) UI.confirmNew(); else UI.intro(); }, saved && !saved.finished ? '' : 'gold'),
-        h('div', { class: 'row' }, btn(`Taller · ${fmt(META.ecos)} ecos`, () => UI.taller()), btn('Cómo se juega', () => UI.help())),
+        h('div', { class: 'row' }, btn(`Taller · ${fmt(META.ecos)} ecos`, () => UI.taller()), btn('⚔ Arena', () => UI.arena())),
+        btn('Cómo se juega', () => UI.help(), 'ghost'),
         h('div', { class: 'row' }, btn(Cloud.user ? `☁ ${Cloud.user.name}` : '☁ Cuenta', () => UI.account(), Cloud.user ? '' : 'ghost'), btn('Copia de seguridad', () => UI.backup(), 'ghost')),
       ),
       h('div', { class: 'foot' }, `Partidas: ${META.runs} · Victorias: ${META.wins} · Mejor piso: ${META.best}`),
@@ -3480,6 +3541,95 @@ const UI = {
       h('div', { class: 'row' }, btn('Taller', () => UI.taller(), 'gold'), btn('Título', () => UI.title()))));
   },
 
+  // ---------------- arena (PvP asíncrono) ----------------
+  async arena(msg) {
+    show('s-info'); const el = $('#s-info'); el.innerHTML = ''; Audio8.play('titulo');
+    if (!Cloud.available || !Cloud.user) {
+      el.append(win('⚔ Arena', h('p', { class: 'story' }, 'Lucha contra los equipos de otros jugadores. Para entrar necesitas una cuenta (así tu equipo y tu puntuación quedan guardados).'),
+        btn('☁ Crear cuenta o entrar', () => UI.account(), 'gold'), h('div', { class: 'row' }, btn('Volver', () => UI.title(), 'ghost'))));
+      return;
+    }
+    el.append(win('⚔ Arena', h('p', { class: 'hint' }, 'Cargando…')));
+    let me, rivals, ranking;
+    try { [me, rivals, ranking] = await Promise.all([Cloud.api('arena/me', 'GET'), Cloud.api('arena/rivals', 'GET'), Cloud.api('arena/ranking', 'GET')]); }
+    catch (e) { el.innerHTML = ''; el.append(win('⚔ Arena', h('p', {}, e.status === 401 ? 'Tu sesión ha caducado: vuelve a entrar en tu cuenta.' : 'No se pudo conectar con la arena. Inténtalo en un rato.'), h('div', { class: 'row' }, btn('Volver', () => UI.title(), 'ghost')))); return; }
+    el.innerHTML = '';
+    const M = me.me, team = M.team || null;
+    const faces = t => h('div', { class: 'ar-faces' }, ...t.map(x => HEROES[x.id] ? faceIcon(x.id) : null));
+    const head = h('div', { class: 'ar-head' },
+      h('div', {}, h('div', { class: 'ar-rating' }, `${M.rating}`), h('small', {}, 'puntos')),
+      h('div', {}, h('b', {}, Cloud.user.name), h('div', { class: 'tg' }, `Ataques: ${M.wins} ganados · ${M.losses} perdidos`), h('div', { class: 'tg' }, `Defensas: ${me.defw} ganadas · ${me.defl} perdidas`)));
+    const myTeam = h('div', { class: 'ar-team' }, h('div', { class: 'sub' }, 'Tu equipo de arena'),
+      team ? h('div', { class: 'ar-row' }, faces(team), h('div', { class: 'tg' }, `Fuerza ${arenaPower(team)}`), btn('Cambiar', () => UI.arenaTeam(team.map(x => x.id)), 'small'))
+        : h('div', {}, h('p', { class: 'hint' }, 'Aún no tienes equipo. Elige hasta 4 héroes: ese equipo ataca y también defiende cuando otros te retan.'), btn('Elegir equipo', () => UI.arenaTeam([]), 'gold')));
+    const list = h('div', { class: 'elist' });
+    const allR = (rivals.rivals || []).filter(r => r.team && r.team.length).map(r => Object.assign(r, { bot: false }));
+    ARENA_BOTS.slice(0, Math.max(0, 3 - allR.length)).forEach(b => allR.push(Object.assign({ bot: true, wins: 0, losses: 0 }, b)));
+    allR.forEach(r => list.append(h('div', { class: 'ent ar-rival' },
+      h('div', { class: 'ic icimg' }, r.bot ? '👻' : '⚔'),
+      h('div', { class: 'eb' }, h('div', { class: 'nm' }, r.name, r.bot ? h('span', { class: 'tg' }, ' · práctica') : null),
+        h('div', { class: 'tg' }, `${r.rating} puntos · fuerza ${arenaPower(r.team)}`), faces(r.team)),
+      h('button', { class: 'price', disabled: team ? null : '', onclick: () => { if (!team) return; Audio8.sfx('ok'); UI.arenaFight(team, r); } }, 'Luchar'))));
+    const rank = h('div', { class: 'ar-rank' }, ...(ranking.ranking || []).slice(0, 10).map((r, i) => h('div', { class: 'ar-rk' + (r.name === Cloud.user.name ? ' me' : '') }, h('span', {}, `${i + 1}.`), h('b', {}, r.name), h('span', {}, `${r.rating}`))));
+    el.append(win('⚔ Arena', msg ? h('div', { class: 'gains' }, msg) : null, head, myTeam,
+      h('div', { class: 'sub' }, 'Rivales'), list,
+      h('p', { class: 'hint' }, 'Todos luchan a nivel 30 y sin las mejoras del Taller: cuenta qué héroes llevas, su equipo y lo aprendido. Las 5 primeras victorias de cada día dan 25 ecos.'),
+      (ranking.ranking || []).length ? h('div', {}, h('div', { class: 'sub' }, 'Clasificación'), rank) : null,
+      h('div', { class: 'row' }, btn('Volver', () => UI.title(), 'ghost'), btn('↻ Otros rivales', () => UI.arena()))));
+  },
+  arenaTeam(ids) {
+    show('s-info'); const el = $('#s-info'); el.innerHTML = '';
+    const sel = ids.filter(id => META.unlocked.includes(id)).slice(0, 4);
+    const slots = h('div', { class: 'cs-slots' }), grid = h('div', { class: 'cs-grid' }), info = h('div', { class: 'cs-info' });
+    const save = h('button', { class: 'btn gold', onclick: async () => {
+      if (!sel.length) return; const t = arenaTeamFrom(sel); save.disabled = true; save.textContent = 'Guardando…';
+      try { await Cloud.api('arena/team', 'PUT', { team: t, power: arenaPower(t) }); Audio8.sfx('ok'); UI.arena(); }
+      catch (e) { save.disabled = false; save.textContent = 'Reintentar'; } } });
+    const tiles = {};
+    const refresh = () => {
+      slots.innerHTML = '';
+      for (let i = 0; i < 4; i++) { const id = sel[i]; slots.append(h('div', { class: 'cs-slot' + (id ? ' full' : ''), onclick: () => { if (id) { sel.splice(i, 1); refresh(); } } }, id ? faceIcon(id) : h('span', {}, i + 1))); }
+      HERO_ORDER.forEach(id => { const t = tiles[id], i = sel.indexOf(id); t.classList.toggle('picked', i >= 0); t.querySelector('.cs-n').textContent = i >= 0 ? i + 1 : ''; });
+      info.innerHTML = '';
+      const t = arenaTeamFrom(sel);
+      t.forEach(d => { const hh = arenaHero(d); const names = SLOTS.map(k => hh.equip[k]).filter(Boolean).map(e => EQUIP[e].name);
+        info.append(h('div', { class: 'ar-line' }, faceIcon(d.id), h('div', {}, h('b', {}, HEROES[d.id].name), h('div', { class: 'tg' }, names.join(' · ')),
+          hh.passives.length || hh.skills.length > 1 ? h('div', { class: 'tg' }, hh.skills.concat(hh.passives).map(k => SKILLS[k].name).join(' · ')) : null))); });
+      if (!t.length) info.append(h('p', { class: 'hint' }, 'Cada héroe lleva el mejor equipo y lo aprendido que guardó al terminar sus partidas (su legado).'));
+      else info.prepend(h('div', { class: 'tg' }, `Fuerza del equipo: ${arenaPower(t)}`));
+      save.textContent = sel.length ? `Guardar equipo · ${sel.length}/4` : 'Elige al menos uno'; save.disabled = !sel.length;
+    };
+    HERO_ORDER.forEach(id => {
+      const ok = META.unlocked.includes(id);
+      tiles[id] = h('button', { class: 'cs-tile' + (ok ? '' : ' locked'), onclick: () => { if (!ok) return; Audio8.sfx('menu'); const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < 4) sel.push(id); refresh(); } },
+        spriteImg('h_' + id, 1), h('span', { class: 'cs-name' }, HEROES[id].name.replace('Sor ', '').replace('Don ', '').replace('Maese ', '')), ok ? null : h('span', { class: 'cs-lockic' }, '🔒'), h('span', { class: 'cs-n' }));
+      grid.append(tiles[id]);
+    });
+    el.append(win('Equipo de arena', h('p', { class: 'hint' }, 'Hasta 4 héroes. Este equipo ataca y también defiende cuando otros te retan.'), slots, grid, info,
+      h('div', { class: 'row' }, btn('Volver', () => UI.arena(), 'ghost'), save)));
+    refresh();
+  },
+  arenaFight(myTeam, rival) {
+    const keep = RUN;
+    ARENA_MODE = true;
+    const temp = { floor: 5, map: null, pos: null, party: [], bench: [], heroes: {}, gold: 0, items: {}, gear: [], groupPassives: [], rerolls: 0, stats: { minis: 0, bosses: 0, battles: 0 }, seen: [], usedMinis: [] };
+    myTeam.forEach(d => { const hh = arenaHero(d); if (!hh) return; const st = heroStats(hh); hh.hp = st.hp; hh.mp = st.mp; temp.heroes[d.id] = hh; temp.party.push(d.id); });
+    const foes = rival.team.map(arenaHero).filter(Boolean);
+    RUN = temp;
+    startBattle({ kind: 'arena', foes, rival: rival.name }, async res => {
+      ARENA_MODE = false; RUN = keep;
+      let text;
+      if (rival.bot) text = res.win ? `¡Has ganado a ${rival.name}! (práctica: no cuenta para la clasificación)` : `${rival.name} os ha ganado. Es práctica: no pierdes puntos.`;
+      else {
+        try {
+          const r = await Cloud.api('arena/result', 'POST', { opp: rival.name, win: res.win });
+          if (r.ecos) { META.ecos += r.ecos; saveMeta(); }
+          text = `${res.win ? '¡Victoria' : 'Derrota'} contra ${rival.name}! ${r.delta >= 0 ? '+' : ''}${r.delta} puntos (${r.rating}).` + (r.ecos ? ` +${r.ecos} ecos.` : '') + (r.counted ? '' : ' (Ya habías luchado mucho contra este rival hoy: no cuenta.)');
+        } catch (e) { text = 'No se pudo guardar el resultado.'; }
+      }
+      UI.arena(h('div', { class: res.win ? 'g-up' : 'g-down' }, text));
+    });
+  },
   // aviso flotante cuando algo se equipa solo
   equipToast(changes, id) {
     let txt;
