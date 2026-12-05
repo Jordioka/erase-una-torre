@@ -211,6 +211,20 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .hc-pick:empty { display: none; }
 .hc-keep { font-size: 13px; color: #ffe9a8; margin-top: 4px; }
 .rank { color: var(--gold); font-size: 15px; }
+/* botones de acción/volver siempre a la vista: la última fila de cada ventana se queda pegada abajo */
+#s-info .win > .row:last-child, #s-info .win > .btn:last-child, #s-info .win > button:last-child {
+  position: sticky; bottom: 0; z-index: 6; margin: 8px -12px -10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(16,20,90,.0), #10145a 22%); }
+#s-info .win > .btn:last-child, #s-info .win > button:last-child { width: calc(100% + 24px); box-sizing: border-box; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #2c3aa8, #141a6a); }
+#s-info .win > .btn.gold:last-child { background: linear-gradient(180deg, #e0b040, #8a5a10); }
+#s-info .win { overflow-wrap: break-word; }
+.statgrid div, .tab, .price, .st { overflow-wrap: normal; white-space: nowrap; }
+@media (max-width: 400px) { .tab { font-size: 12.5px; padding: 9px 1px; } .detail-top > img { max-width: 32%; } .statgrid { grid-template-columns: repeat(2, 1fr); } }
+#s-info .win img { max-width: 100%; }
+.detail-top > img { flex: none; max-width: 38%; height: auto; }
+.detail-top > div { min-width: 0; flex: 1; }
+.detail-top p { margin: 2px 0; }
+@media (max-width: 400px) { .statgrid div { font-size: 12.5px; padding: 3px 4px; } .statgrid { gap: 3px; } }
 .stickybar { position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(16,20,90,0), #10145a 40%); padding-top: 10px; }
 small.keep { color: #ffe9a8; }
 #bcanvas { width: 100%; aspect-ratio: 256 / 184; display: block; image-rendering: pixelated; background: #000; touch-action: manipulation; }
