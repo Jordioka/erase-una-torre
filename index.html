@@ -96,6 +96,7 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .wtitle + .vimg { margin-top: 0; border-radius: 0; }
 .gains { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; }
 .gains > div { padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 15px; }
+.gains > .g-s { font-size: 12.5px; padding: 3px 8px; }
 .g-up { background: rgba(60,200,110,.16); color: #9cf5b8; border-left: 4px solid #3cd070; }
 .g-down { background: rgba(240,70,70,.16); color: #ffaaa0; border-left: 4px solid #f04a4a; }
 .g-note { background: rgba(255,216,96,.12); color: var(--gold); border-left: 4px solid var(--gold); }
@@ -277,15 +278,34 @@ textarea.code { width: 100%; box-sizing: border-box; font: 12px/1.3 monospace; b
 .pcard { padding: 5px; }
 #s-info .win > .row:last-child, #s-info .win > .btn:last-child, #s-info .win > button:last-child { margin: 6px -10px -8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
 #s-info .win > .btn:last-child, #s-info .win > button:last-child { width: calc(100% + 20px); }
-.lvups { display: flex; flex-direction: column; gap: 6px; }
-.lvcard { background: linear-gradient(180deg, rgba(255,210,90,.18), rgba(255,210,90,.05)); border: 2px solid rgba(255,216,96,.7); border-radius: 10px; padding: 8px; animation: lvpop .5s ease-out; }
-@keyframes lvpop { 0% { transform: scale(.9); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
-.lvhead { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .lvhead b { font-size: 16px; color: #fff; }
-.lvt { color: var(--gold); font-weight: 800; font-size: 14px; } .lvt span { color: #fff; }
-.lvgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
-.lvrow { display: grid; grid-template-columns: 34px auto 14px auto 1fr; align-items: baseline; gap: 3px; font-size: 13.5px; font-weight: 700; color: #fff; }
-.lvn { font-size: 12px; font-weight: 800; } .lvo { color: #9aa0c8; } .lva { color: #9aa0c8; text-align: center; } .lvd { color: #7cff9a; font-weight: 800; text-align: right; }
-.lvrow.hp .lvn { color: #8affa8; } .lvrow.mp .lvn { color: #9ad0ff; } .lvrow.atk .lvn { color: #ff9a8a; } .lvrow.mag .lvn { color: #d4b0ff; } .lvrow.def .lvn { color: #ffd88a; } .lvrow.res .lvn { color: #8adcff; }
+.rcards { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.rcard { display: flex; gap: 8px; align-items: center; text-align: left; font: inherit; color: #fff; cursor: pointer; padding: 6px 8px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(90,40,90,.55), rgba(40,16,40,.7)); border: 2px solid rgba(232,190,100,.6); box-shadow: 0 3px 0 #0a0610; }
+.rcard:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a0610; }
+.rspr { width: 62px; flex: none; display: flex; justify-content: center; } .rspr img { width: 62px; height: auto; image-rendering: pixelated; }
+.rbody { min-width: 0; flex: 1; } .rhead { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; } .rhead b { font-size: 15px; color: var(--gold); } .rhead span { font-size: 11px; color: #c8c0e0; font-weight: 700; }
+.rstats { display: flex; flex-wrap: wrap; gap: 0 7px; font-size: 11px; font-weight: 800; margin: 2px 0; }
+.rskill { font-size: 11px; color: #e8dcc0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rcard .c-lock { font-size: 10px; margin-top: 2px; }
+.ent.wide > .price.static { pointer-events: none; } .price.static.poor { opacity: .5; }
+.whofor { grid-column: 1 / -1; margin-top: 0; }
+.whofor { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.wf-row { display: flex; align-items: center; gap: 5px; font: inherit; font-size: 11.5px; color: #e8f6ea; text-align: left; padding: 2px 4px; border-radius: 6px; background: rgba(60,200,110,.12); border: 1px solid rgba(80,220,120,.35); min-width: 0; }
+.wf-row b { font-size: 12px; white-space: nowrap; } .wf-row small { color: #a8a0c0; font-size: 10px; }
+.wf-row.tap { cursor: pointer; background: rgba(60,200,110,.2); } .wf-row.tap:active { transform: translateY(1px); }
+.wf-face { width: 22px !important; height: 22px !important; min-width: 22px; border-radius: 5px; flex: none; }
+.wf-d { display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; flex: 1; overflow: hidden; } .wf-d .st { font-size: 10px; padding: 0; background: none !important; border: 0 !important; white-space: nowrap; }
+.wf-go { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 900; color: #1a1008; background: linear-gradient(#ffe48a, #e0a83a); border-radius: 5px; padding: 2px 6px; }
+.wf-more { color: #a8a0c0; font-size: 10.5px; }
+.lvtitle { color: var(--gold); font-weight: 900; font-size: 13px; margin: 0 0 4px; letter-spacing: .02em; }
+.lvups { display: grid; grid-template-columns: 1fr; gap: 4px; } .lvups.many { grid-template-columns: 1fr 1fr; }
+.lvcard { display: flex; gap: 6px; align-items: center; background: linear-gradient(180deg, rgba(255,210,90,.14), rgba(255,210,90,.04)); border: 1px solid rgba(255,216,96,.55); border-radius: 8px; padding: 4px 6px; animation: lvpop .4s ease-out; min-width: 0; }
+@keyframes lvpop { 0% { transform: scale(.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.lvcard .lvf { width: 28px !important; height: 28px !important; min-width: 28px; flex: none; border-radius: 6px; }
+.lvb { min-width: 0; flex: 1; } .lvhead { display: flex; gap: 6px; align-items: baseline; } .lvhead b { font-size: 12.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvt { color: var(--gold); font-weight: 800; font-size: 11px; white-space: nowrap; }
+.lvchips { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 10px; font-weight: 800; line-height: 1.3; }
+.lvc { color: #7cff9a; } .lvc.hp { color: #8affa8; } .lvc.mp { color: #9ad0ff; } .lvc.atk { color: #ff9a8a; } .lvc.mag { color: #d4b0ff; } .lvc.def { color: #ffd88a; } .lvc.res { color: #8adcff; } .lvc.spd { color: #f0f0f0; }
 .gains > .lvups { padding: 0; }
 .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 200; max-width: 92vw; width: max-content; background: rgba(16,20,70,.96); border: 2px solid #9aa0d0; border-radius: 12px; padding: 9px 14px; font-weight: 800; font-size: 14px; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.5); animation: tin .25s ease-out; transition: opacity .5s, transform .5s; }
 .toast.good { border-color: #4fdc6a; } .toast.good b { color: #7cff9a; }
@@ -2127,7 +2147,39 @@ function autoEquip() {
   RUN.gear = RUN.gear.filter(e => EQUIP[e] && EQUIP[e].tier > 0);   // lo inicial que se quita no sirve: fuera de la bolsa
   return out;
 }
-function gainGear(id) { RUN.gear.push(id); return autoEquip(); }
+// a quién le sirve una pieza: el mejor hueco de cada héroe que mejora, de más a menos
+function usesFor(eid) {
+  const out = [];
+  for (const id of allRunHeroes()) {
+    const h = RUN.heroes[id]; let best = null;
+    for (const slot of SLOTS) {
+      if (!slotUsable(id, slot) || !canEquip(id, eid, slot)) continue;
+      const before = heroScore(h), prev = h.equip[slot]; h.equip[slot] = eid; const g = heroScore(h) - before; h.equip[slot] = prev;
+      if (!best || g > best.gain) best = { hero: id, slot, gain: g };
+    }
+    if (best && best.gain > 0.5) out.push(Object.assign(best, { diff: statDiff(id, best.slot, eid), bench: !RUN.party.includes(id) }));
+  }
+  return out.sort((a, b) => (a.bench - b.bench) || (b.gain - a.gain));
+}
+// pone la pieza a un héroe concreto; lo que suelta puede servirle a otro
+function equipFor(eid, hero, slot) {
+  const h = RUN.heroes[hero], prev = h.equip[slot];
+  const before = {}; allRunHeroes().forEach(x => { before[x] = Object.assign({}, RUN.heroes[x].equip); });
+  h.equip[slot] = eid; if (prev) RUN.gear.push(prev);
+  const st = heroStats(h); h.hp = Math.min(h.hp, st.hp); h.mp = Math.min(h.mp, st.mp);
+  const others = allRunHeroes().filter(x => x !== hero && canImprove(x));
+  if (others.length) optimizeAll(others);
+  RUN.gear = RUN.gear.filter(e => EQUIP[e] && EQUIP[e].tier > 0);
+  const out = [];
+  allRunHeroes().forEach(x => SLOTS.forEach(k => { const e = RUN.heroes[x].equip[k]; if (e && e !== before[x][k]) out.push([x, e]); }));
+  return out;
+}
+// sin elegir: para el primero de la lista (el que más mejora del grupo)
+function gainGear(id) {
+  const u = RUN && usesFor(id)[0];
+  if (!u) { RUN.gear.push(id); return autoEquip(); }
+  return equipFor(id, u.hero, u.slot);
+}
 function optimizeAll(ids) {
   const pool = RUN.gear.slice();
   (ids || allRunHeroes()).forEach(id => optimizeHero(id, pool));
@@ -3718,7 +3770,14 @@ const UI = {
     const list = before ? diffSnap(before) : [];
     const box = h('div', { class: 'gains' });
     (notes || []).forEach(t => box.append(h('div', { class: 'g-note' }, t)));
-    list.forEach(o => box.append(h('div', { class: o.good ? 'g-up' : 'g-down' }, h('b', {}, o.good ? '▲' : '▼'), ' ' + o.text)));
+    // agrupa lo que se repite entre héroes ("Bruno, Ruca: +42 exp.") para que no sea una lista eterna
+    const groups = [];
+    list.forEach(o => { const m = /^(.+?): (.+)$/.exec(o.text); const who = m ? m[1] : null, what = m ? m[2] : o.text;
+      const g = who && groups.find(x => x.what === what && x.good === o.good && x.who);
+      if (g) g.who.push(who); else groups.push({ who: who ? [who] : null, what, good: o.good }); });
+    const nAll = RUN ? allRunHeroes().length : 0;
+    groups.forEach(g => box.append(h('div', { class: (g.good ? 'g-up' : 'g-down') + ' g-s' }, h('b', {}, g.good ? '▲' : '▼'), ' ' +
+      (g.who ? `${g.who.length > 1 && g.who.length === nAll ? 'Todo el grupo' : g.who.map(n => n.replace('Sor ', '').replace('Don ', '').replace('Maese ', '')).join(', ')}: ${g.what}` : g.what))));
     const lv = before ? levelUpCards(before) : null;
     if (!list.length && !(notes || []).length && !lv) box.append(h('div', { class: 'g-note' }, 'No ganáis ni perdéis nada.'));
     if (lv) { box.prepend(lv); Audio8.sfx('levelup'); }
@@ -3959,10 +4018,13 @@ const UI = {
     if (tab === 'items') S.items.forEach(id => { const I = ITEMS[id], [g, c] = itemGlyph(I);
       list.append(entry({ iconEl: itIconBox(id), name: I.name, desc: I.desc, sub: RUN.items[id] ? `Llevas ${RUN.items[id]}` : null, price: I.price, cant: RUN.gold < I.price, onBuy: () => buy(I.price, () => addItem(id)) })); });
     if (tab === 'gear') { S.gear.forEach((id, i) => { if (!id) return; const E = EQUIP[id];
-        list.append(entry({ iconEl: eqIconBox(id), name: E.name, sub: gearSub(id), chips: gearChips(id), note: gearNote(id),
-          price: E.price, cant: RUN.gold < E.price, onBuy: () => buy(E.price, () => { UI.equipToast(gainGear(id), id); S.gear[i] = null; }) })); });
+        const forWho = u => { if (RUN.gold < E.price) { Audio8.sfx('cancel'); return; } buy(E.price, () => { UI.equipToast(equipFor(id, u.hero, u.slot), id); S.gear[i] = null; }); };
+        const any = usesFor(id).length > 0;
+        list.append(entry({ iconEl: eqIconBox(id), name: E.name, sub: gearSub(id), chips: gearChips(id), note: gearNote(id, any ? forWho : null),
+          ...(any ? { action: h('div', { class: 'price static' + (RUN.gold < E.price ? ' poor' : '') }, `◎ ${fmt(E.price)}`) }
+            : { price: E.price, cant: RUN.gold < E.price, onBuy: () => buy(E.price, () => { UI.equipToast(gainGear(id), id); S.gear[i] = null; }) }) })); });
       if (!S.gear.some(Boolean)) list.append(h('p', { class: 'hint' }, 'Ya no queda equipo.'));
-      list.append(h('p', { class: 'hint' }, 'Si lo que compras mejora a alguien, se lo pone solo. Si no, va a la bolsa.')); }
+      list.append(h('p', { class: 'hint' }, 'Debajo de cada pieza salen los héroes a los que mejora: toca «Comprar» en el que quieras. Si no mejora a nadie, se compra para la bolsa.')); }
     if (tab === 'skills') { S.skills.forEach((o, i) => { if (!o) return; const K = SKILLS[o.skill];
         list.append(entry({ iconEl: K.type === 'passive' ? h('div', { class: 'ic icimg' }, pxIcon('sk_' + o.skill, 42)) : faceIcon(o.hero), name: K.name,
           sub: `${o.hero === 'grupo' ? 'Todo el grupo' : HEROES[o.hero].name} · ${K.type === 'passive' ? 'Pasiva' : `Activa · ${K.mp} PM`}`, desc: K.desc,
@@ -4037,15 +4099,20 @@ const UI = {
         h('p', {}, `Obtenido: ${ITEMS[a].name}, ${ITEMS[b].name} y ${ITEMS[c].name}.`), btn('Seguir', () => UI.map(), 'gold')));
       return;
     }
-    const cards = h('div', { class: 'cards' });
+    const cards = h('div', { class: 'rcards' });
+    const lvl = Math.max(1, Math.round(allRunHeroes().reduce((a, x) => a + RUN.heroes[x].lvl, 0) / allRunHeroes().length));
     opts.forEach(id => {
-      const H = HEROES[id];
-      cards.append(h('div', { class: 'card tall', onclick: () => { Audio8.sfx('levelup'); recruit(id); saveRun(); UI.map(); } },
-        spriteImg('h_' + id, 2), h('div', { class: 'c-name' }, H.name), h('div', { class: 'c-who' }, `${H.title} · ${H.race}`),
-        h('div', { class: 'c-desc' }, H.desc), h('div', { class: 'c-stats' }, statBars(id, Math.max(1, Math.round(allRunHeroes().reduce((a, x) => a + RUN.heroes[x].lvl, 0) / allRunHeroes().length))), heroFacts(id)),
-        !META.unlocked.includes(id) ? h('div', { class: 'c-lock' }, 'Solo esta partida (cómpralo en el Taller)') : null));
+      const H = HEROES[id], st = heroBaseStats(id, lvl);
+      const role = H.base.mag > H.base.atk ? 'Mago' : H.base.hp >= 150 || H.base.def >= 12 ? 'Aguanta' : H.base.spd >= 15 ? 'Rápido' : 'Golpea';
+      cards.append(h('button', { class: 'rcard', onclick: () => { Audio8.sfx('levelup'); recruit(id); saveRun(); UI.map(); } },
+        h('div', { class: 'rspr' }, spriteImg('h_' + id, 1)),
+        h('div', { class: 'rbody' },
+          h('div', { class: 'rhead' }, h('b', {}, H.name), h('span', {}, `${H.title} · ${role}`)),
+          h('div', { class: 'rstats' }, ...[['PV', 'hp'], ['ATQ', 'atk'], ['MAG', 'mag'], ['DEF', 'def'], ['VEL', 'spd']].map(([n, k]) => h('span', { class: 'lvc ' + STATCLS[n] }, `${n} ${Math.round(st[k])}`))),
+          h('div', { class: 'rskill' }, `✦ ${SKILLS[H.start].name}: ${SKILLS[H.start].desc}`),
+          !META.unlocked.includes(id) ? h('div', { class: 'c-lock' }, 'Solo esta partida') : null)));
     });
-    el.append(win('Prisioneros de la nana', vimg('nd_reclutar'), h('p', { class: 'story' }, 'Dos figuras atadas con hilo de música. Solo podéis romper uno de los hilos.'), cards,
+    el.append(win('Prisioneros de la nana', h('p', { class: 'story' }, 'Dos figuras atadas con hilo de música. Solo podéis romper uno de los hilos.'), cards,
       btn('No liberar a nadie', () => UI.map(), 'ghost')));
   },
   event() {
@@ -4181,7 +4248,7 @@ const UI = {
     });
     if (!Object.keys(RUN.items).length) list.append(h('p', {}, 'No llevas objetos.'));
     const gear = RUN.gear.length ? h('div', {}, h('div', { class: 'sub' }, 'Equipo en la bolsa'),
-      ...RUN.gear.map(g => entry({ iconEl: eqIconBox(g), name: EQUIP[g].name, sub: gearSub(g), chips: gearChips(g), note: gearNote(g) })),
+      ...RUN.gear.map(g => entry({ iconEl: eqIconBox(g), name: EQUIP[g].name, sub: gearSub(g), chips: gearChips(g), note: gearNote(g, u => { const i = RUN.gear.indexOf(g); if (i >= 0) RUN.gear.splice(i, 1); UI.equipToast(equipFor(g, u.hero, u.slot), g); saveRun(); UI.itemsMenu(); }, 'Equipar') })),
       btn('Grupo y equipo', () => UI.party(() => UI.itemsMenu()))) : null;
     el.append(win('Objetos', list, gear, btn('Volver', () => UI.map(), 'gold')));
   },
@@ -4250,6 +4317,10 @@ function statBars(id, lvl) {
   if (!STAT_MAX.hp) rows.forEach(([, k]) => { STAT_MAX[k] = Math.max(...HERO_ORDER.map(hid => HEROES[hid].base[k])); });
   return h('div', { class: 'sbars' }, ...rows.map(([n, k, c]) => h('div', { class: 'sbar' }, h('small', {}, n),
     h('div', { class: 'sb' }, h('i', { style: `width:${Math.min(100, 100 * HEROES[id].base[k] / STAT_MAX[k])}%;background:${c}` })), h('b', {}, Math.round(st[k])))));
+}
+function heroBaseStats(id, lvl) {
+  const tmp = { id, lvl: lvl || 1, xp: 0, hp: 1, mp: 1, ko: false, equip: { weapon: START_EQUIP[id][0], off: START_EQUIP[id][1] || null, armor: 'ropa0', acc: null }, skills: [], passives: [], bonus: { atk: 0, mag: 0, spd: 0, def: 0, res: 0, hp: 0 } };
+  const keep = RUN; RUN = null; const st = heroStats(tmp); RUN = keep; return st;
 }
 function heroFacts(id) {
   const H = HEROES[id], hands = { '2h': 'Arma a dos manos', '1h': 'Arma + escudo', dual: 'Dos armas' }[H.hands];
@@ -4355,31 +4426,36 @@ async function shareChallenge() {
 function levelUpCards(before) {
   const ups = allRunHeroes().filter(id => before.heroes[id] && RUN.heroes[id].lvl > before.heroes[id].lvl);
   if (!ups.length) return null;
-  const wrap = h('div', { class: 'lvups' });
+  // una línea por héroe: cara · nombre y nivel · solo lo que sube
+  const wrap = h('div', { class: 'lvups' + (ups.length > 2 ? ' many' : '') });
   ups.forEach(id => {
     const hh = RUN.heroes[id], b = before.heroes[id], st = heroStats(hh);
-    const rows = [['PV', 'hp'], ['PM', 'mp'], ['ATQ', 'atk'], ['MAG', 'mag'], ['DEF', 'def'], ['RES', 'res'], ['VEL', 'spd']].map(([n, k]) => {
-      const o = b.st[k], v = st[k], d = Math.round((v - o) * 10) / 10;
-      return h('div', { class: 'lvrow ' + (STATCLS[n] || '') }, h('span', { class: 'lvn' }, n), h('span', { class: 'lvo' }, `${Math.round(o * 10) / 10}`), h('span', { class: 'lva' }, '→'),
-        h('b', {}, `${Math.round(v * 10) / 10}`), d > 0 ? h('span', { class: 'lvd' }, `▲${d}`) : h('span', { class: 'lvd z' }, ''));
-    });
-    wrap.append(h('div', { class: 'lvcard' },
-      h('div', { class: 'lvhead' }, faceIcon(id), h('div', {}, h('b', {}, HEROES[id].name), h('div', { class: 'lvt' }, '¡Sube de nivel! ', h('span', {}, `Nv ${b.lvl} → ${hh.lvl}`)))),
-      h('div', { class: 'lvgrid' }, ...rows)));
+    const chips = [['PV', 'hp'], ['PM', 'mp'], ['ATQ', 'atk'], ['MAG', 'mag'], ['DEF', 'def'], ['RES', 'res'], ['VEL', 'spd']].map(([n, k]) => {
+      const d = Math.round((st[k] - b.st[k]) * 10) / 10;
+      return d >= (k === 'spd' ? 1 : 0.5) ? h('span', { class: 'lvc ' + (STATCLS[n] || '') }, `${n}+${Math.round(d)}`) : null;
+    }).filter(Boolean);
+    const f = h('div', { class: 'lvf ic-face' }); UI.face(f, id, 26, 1.5);
+    wrap.append(h('div', { class: 'lvcard' }, f,
+      h('div', { class: 'lvb' }, h('div', { class: 'lvhead' }, h('b', {}, HEROES[id].name.replace('Sor ', '').replace('Don ', '').replace('Maese ', '')), h('span', { class: 'lvt' }, `Nv ${hh.lvl}`)),
+        h('div', { class: 'lvchips' }, ...chips))));
   });
-  return wrap;
+  return h('div', {}, h('div', { class: 'lvtitle' }, ups.length > 1 ? `¡Suben de nivel ${ups.length} héroes!` : '¡Sube de nivel!'), wrap);
 }
 // ---------- fichas claras para tiendas y menús ----------
 const STATCLS = { ATQ: 'atk', MAG: 'mag', DEF: 'def', RES: 'res', PV: 'hp', PM: 'mp', VEL: 'spd' };
 function statChip(n, v) { return h('span', { class: 'st ' + (STATCLS[n] || '') }, `${n} ${v > 0 ? '+' : ''}${v}`); }
 function gearChips(id) {
-  const e = EQUIP[id], out = [];
-  if (e.slot === 'weapon') { out.push(statChip('ATQ', e.atk)); if (e.mag) out.push(statChip('MAG', e.mag)); }
-  else if (e.slot === 'shield' || e.slot === 'armor') { out.push(statChip('DEF', e.def)); out.push(statChip('RES', e.res)); if (e.hp) out.push(statChip('PV', e.hp)); }
-  if (e.fx && e.slot !== 'acc') Object.entries(e.fx).forEach(([k, v]) => {
-    if (k === 'crit' || k === 'eva') out.push(h('span', { class: 'st ' + (v > 0 ? 'spd' : 'neg') }, `${k === 'crit' ? 'CRÍT' : 'ESQ'} ${v > 0 ? '+' : ''}${Math.round(v * 100)}%`));
-    else if (k !== 'immune') out.push(v < 0 ? h('span', { class: 'st neg' }, `${({ atk: 'ATQ', mag: 'MAG', def: 'DEF', res: 'RES', spd: 'VEL', hp: 'PV', mp: 'PM' })[k]} ${v}`) : statChip(({ atk: 'ATQ', mag: 'MAG', def: 'DEF', res: 'RES', spd: 'VEL', hp: 'PV', mp: 'PM' })[k], v)); });
-  return out;
+  const e = EQUIP[id], out = [], v = {}, add = (n, x) => { if (x) v[n] = (v[n] || 0) + x; };
+  const NM = { atk: 'ATQ', mag: 'MAG', def: 'DEF', res: 'RES', spd: 'VEL', hp: 'PV', mp: 'PM' };
+  if (e.slot === 'weapon') { add('ATQ', e.atk); add('MAG', e.mag); }
+  else if (e.slot === 'shield' || e.slot === 'armor') { add('DEF', e.def); add('RES', e.res); add('PV', e.hp); }
+  const extra = [];
+  if (e.fx && e.slot !== 'acc') Object.entries(e.fx).forEach(([k, x]) => {
+    if (k === 'crit' || k === 'eva') extra.push(h('span', { class: 'st ' + (x > 0 ? 'spd' : 'neg') }, `${k === 'crit' ? 'CRÍT' : 'ESQ'} ${x > 0 ? '+' : ''}${Math.round(x * 100)}%`));
+    else if (k !== 'immune' && NM[k]) add(NM[k], x);
+  });
+  Object.entries(v).forEach(([n, x]) => out.push(x < 0 ? h('span', { class: 'st neg' }, `${n} ${x}`) : statChip(n, x)));
+  return out.concat(extra);
 }
 const SLOTNAME = { weapon: 'Arma', shield: 'Escudo', armor: 'Armadura', acc: 'Accesorio' };
 function gearSub(id) {
@@ -4388,25 +4464,35 @@ function gearSub(id) {
   if (e.slot === 'acc') return 'Accesorio · ' + (e.desc || gearDesc(id));
   return SLOTNAME[e.slot];
 }
-function gearNote(id) {
-  const u = RUN && bestUseFor(id);
-  if (u && u.gain > 0.5) return h('div', { class: 'nt' }, `▲ Mejora a ${HEROES[u.hero].name}: `, ...u.diff.map(([n, d]) => statChip(n, d)));
-  return h('div', { class: 'nt no' }, u ? 'Ahora no mejora a nadie' : 'Nadie del grupo puede usarlo');
+// a quién le sirve: una línea por héroe (cara · nombre · lo que gana). Con onPick, cada línea es un botón.
+function gearNote(id, onPick, label) {
+  if (!RUN) return null;
+  const us = usesFor(id);
+  if (!us.length) return h('div', { class: 'nt no' }, bestUseFor(id) ? 'No mejora a nadie ahora' : 'Nadie del grupo puede usarlo');
+  const short = n => n.replace('Sor ', '').replace('Don ', '').replace('Maese ', '');
+  return h('div', { class: 'whofor' }, ...us.slice(0, onPick ? 6 : 3).map(u => {
+    const f = h('div', { class: 'wf-face ic-face' }); UI.face(f, u.hero, 22, 1.3);
+    const row = [f, h('b', {}, short(HEROES[u.hero].name)), u.bench ? h('small', {}, 'banq.') : null, h('span', { class: 'wf-d' }, ...u.diff.slice(0, 5).map(([n, d]) => statChip(n, d)))];
+    return onPick ? h('button', { class: 'wf-row tap', onclick: e => { e.stopPropagation(); onPick(u); } }, ...row, h('span', { class: 'wf-go' }, label || 'Comprar'))
+      : h('div', { class: 'wf-row' }, ...row);
+  }), !onPick && us.length > 3 ? h('small', { class: 'wf-more' }, `y ${us.length - 3} más`) : null);
 }
 function itemGlyph(I) { return I.revive ? ['❂', 'gold'] : I.heal ? ['✚', 'green'] : I.mp ? ['✦', 'blue'] : I.cleanse ? ['✿', 'teal'] : I.dmg ? ['✹', 'orange'] : ['◆', '']; }
 function faceIcon(id) { const d = h('div', { class: 'pface ic-face' }); UI.face(d, id, 42, 2.3); return d; }
 // una ficha: icono · nombre + datos · botón
 function entry(o) {
-  return h('div', { class: 'ent' + (o.sold ? ' sold' : '') + (o.onTap ? ' tap' : ''), onclick: o.onTap || null },
+  const wide = o.note && o.note.classList && o.note.classList.contains('whofor');
+  return h('div', { class: 'ent' + (o.sold ? ' sold' : '') + (o.onTap ? ' tap' : '') + (wide ? ' wide' : ''), onclick: o.onTap || null },
     o.iconEl || h('div', { class: 'ic ' + (o.icls || '') }, o.icon || '◆'),
     h('div', { class: 'eb' },
       h('div', { class: 'nm' }, o.name, o.count ? h('span', { class: 'cnt' }, ` ×${o.count}`) : null),
       o.sub ? h('div', { class: 'tg' }, o.sub) : null,
       o.chips && o.chips.length ? h('div', { class: 'chips2' }, ...o.chips) : null,
       o.desc ? h('div', { class: 'ds' }, o.desc) : null,
-      o.note || null),
+      wide ? null : o.note || null),
     o.sold ? h('div', { class: 'soldtag' }, 'Vendido') : o.price != null ? h('button', { class: 'price', disabled: o.cant ? '' : null, onclick: e => { e.stopPropagation(); if (o.cant) { Audio8.sfx('cancel'); return; } o.onBuy(); } }, `${o.cur || '◎'} ${fmt(o.price)}`)
-      : o.action || null);
+      : o.action || null,
+    wide ? o.note : null);
 }
 function pxIcon(key, size) { return SPRITES[key] ? h('img', { class: 'pxi', src: SPRITES[key], style: `width:${size || 40}px;height:${size || 40}px` }) : null; }
 function eqIconBox(eid) { const e = EQUIP[eid]; return h('div', { class: 'ic icimg tier' + (e.tier || 0) }, pxIcon('eq_' + eid) || slotIcon(e.slot)); }
